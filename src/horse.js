@@ -14,11 +14,11 @@ export function buildHorse(M) {
   let ph = 0, step = 0; const st = { v: 0, air: 0 };
   return {
     root, all, gold, wings, onStep: null,
-    update(dt, speed, air, calm) { // speed в ед./с: рысь ~3, галоп ~9
+    update(dt, speed, air, calm, t = performance.now() / 1000) { // speed в ед./с: рысь ~3, галоп ~9
       st.v += (speed - st.v) * Math.min(1, dt * 7); st.air += (air - st.air) * Math.min(1, dt * 5);
       const v = st.v, run = THREE.MathUtils.smoothstep(v, 4, 8), go = THREE.MathUtils.smoothstep(v, 0.05, 1.2);
       ph += dt * (go * 5.5 + Math.min(v, 14) * 0.95) * (1 - 0.6 * st.air);
-      const tr = [0, Math.PI, Math.PI, 0], ga = [0, 0.75, 3.3, 4.0], t = performance.now() / 1000;
+      const tr = [0, Math.PI, Math.PI, 0], ga = [0, 0.75, 3.3, 4.0];
       legs.forEach((L, i) => {
         const o = ph + tr[i] * (1 - run) + ga[i] * run, A = go * (0.42 + 0.42 * run), hind = i > 1 ? 1 : 0;
         let up = Math.sin(o) * A, lo = -Math.max(0, Math.cos(o)) * go * (0.75 + 0.75 * run) * (hind ? -0.35 : -1) * 1;
