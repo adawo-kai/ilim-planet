@@ -1,0 +1,49 @@
+// Собирает index.html (русский) и en/index.html из src/content.js: текст есть в HTML и без JavaScript.
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { T } from '../src/content.js';
+const e = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const SITE = 'https://planeta-ilima.vercel.app';
+const page = (l) => { const t = T[l], b = l === 'ru' ? './' : '../';
+return `<!doctype html>
+<html lang="${l}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${e(t.title)}</title>
+<meta name="description" content="${e(t.desc)}">
+<meta name="theme-color" content="#138a8c">
+<meta property="og:type" content="website"><meta property="og:title" content="${e(t.title)}"><meta property="og:description" content="${e(t.desc)}">
+<meta property="og:image" content="${SITE}/og.jpg"><meta property="og:url" content="${SITE}/${l === 'ru' ? '' : 'en/'}"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${SITE}/${l === 'ru' ? '' : 'en/'}"><link rel="alternate" hreflang="ru" href="${SITE}/"><link rel="alternate" hreflang="en" href="${SITE}/en/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="loading">
+<a class="skip" href="#s1">${e(t.skip)}</a>
+<div class="poster" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="loader" role="status"><span>${e(t.load)}</span><i><b id="bar"></b></i></div>
+<header>
+  <a class="logo" href="#s0">${l === 'ru' ? 'Илим' : 'Ilim'}</a>
+  <div class="tools"><button id="snd" type="button" aria-pressed="false" aria-label="${e(t.soundOn)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="lang" href="${t.langHref}" hreflang="${l === 'ru' ? 'en' : 'ru'}">${t.lang}</a></div>
+</header>
+<main>
+${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" data-i="${i}"><div class="pin"><div class="card">
+  <h${i ? 2 : 1}>${e(s.h)}</h${i ? 2 : 1}>
+  <p>${e(s.p)}</p>
+  <div class="acts">${s.a.map(([n, h], k) => `<a class="btn${k ? ' alt' : ''}" href="${h}" target="_blank" rel="noopener">${e(n)}</a>`).join('')}${i ? '' : `<button class="btn ridebtn" type="button">${e(t.ride)}</button><span class="scrollhint">${e(t.scroll)}</span>`}${i === 7 ? `<button class="btn alt ridebtn" type="button">${e(t.ride)}</button>` : ''}</div>
+</div></div></section>`).join('\n')}
+</main>
+<nav class="dots" aria-label="${e(t.map)}">${t.stops.map((s, i) => `<a href="#s${i}" data-i="${i}"><span>${e(s.name)}</span></a>`).join('')}</nav>
+<div class="ride" hidden>
+  <button id="exit" class="btn" type="button">${e(t.back)}</button>
+  <p id="hint"></p>
+  <p id="score" aria-live="polite">${e(t.found)}: <b>0</b>/7</p>
+  <a id="near" class="btn" target="_blank" rel="noopener" hidden></a>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
+`; };
+mkdirSync('en', { recursive: true });
+writeFileSync('index.html', page('ru')); writeFileSync('en/index.html', page('en'));

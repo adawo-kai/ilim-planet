@@ -1,0 +1,33 @@
+// Тексты. Каждая остановка: заголовок, один абзац, ссылки.
+export const T = {
+  ru: {
+    title: 'Планета Илима — 3D-портфолио из войлока', desc: 'Маленькая войлочная планета, по которой скачет конь. Проекты Илима Алишерова стоят вдоль дороги-шырдака.',
+    skip: 'К проектам', ride: 'Поехать самому', back: 'Вернуться к рассказу', soundOn: 'Включить звук', soundOff: 'Выключить звук', lang: 'EN', langHref: './en/', load: 'Валяем планету', scroll: 'Листайте, конь поскачет', map: 'Остановки',
+    hint: 'Стрелки или WASD, Shift быстрее', hintTouch: 'Ведите пальцем по экрану', found: 'Асыки', win: 'Все семь асыков! Конь стал тулпаром. Пробел — взлететь', winTouch: 'Все семь асыков! Конь стал тулпаром. Второй палец — взлететь', near: 'Открыть',
+    stops: [
+      { name: 'Начало', h: 'Планета Илима', p: 'Я Илим Алишеров, разработчик из Бишкека. Мои проекты стоят вдоль этой дороги. Моё имя по-кыргызски значит «знание».', a: [] },
+      { name: 'JawView', h: 'JawView', p: 'Открывает 3D-снимок зубов с диска клиники прямо в браузере и объясняет его простыми словами. Снимок не покидает ваше устройство. Первое место на конкурсе «Стартап за партой».', a: [['Открыть демо', 'https://jawview-delta.vercel.app'], ['Код', 'https://github.com/adawo-kai/jawview']] },
+      { name: 'Мугалим', h: 'Мугалим', p: 'Рабочий кабинет учителя: ИИ готовит черновик годового плана, урока и теста, а решает всегда учитель. Пилот идёт в школе-гимназии №1 города Кант.', a: [['Открыть сайт', 'https://mugalim.aalam.team']] },
+      { name: 'Meyman', h: 'Meyman', p: 'Поездки по Кыргызстану и система для отелей и гостевых домов. Мы делаем её командой AALAM, я один из разработчиков.', a: [['Открыть сайт', 'https://meyman.app']] },
+      { name: 'Studio 3D', h: 'Studio 3D', p: 'Конфигуратор: товар можно покрутить, сменить ткань и металл, а потом поставить в комнату через камеру телефона.', a: [['Собрать товар', 'https://configurator-blush-rho.vercel.app'], ['Код', 'https://github.com/adawo-kai/studio3d-configurator']] },
+      { name: 'Живой Аалам', h: 'Живой Аалам', p: 'Вы печатаете строку, и появляются солнце, горы, город и галактика. В конце звёзды складываются в ваше имя.', a: [['Создать свой мир', 'https://aalam-mir.vercel.app'], ['Код', 'https://github.com/adawo-kai/aalam-mir']] },
+      { name: 'Ролики', h: 'Ролики из кода', p: 'Мои видео не монтируются на таймлайне. Каждый кадр рисует программа: камеру, свет, движение и звук.', a: [['Смотреть в Instagram', 'https://www.instagram.com/adawo.kai/']] },
+      { name: 'Письмо', h: 'Напишите мне', p: 'Нужен сайт, 3D или система для бизнеса? Расскажите, что хотите сделать.', a: [['Написать в Telegram', 'https://t.me/adawokai'], ['GitHub', 'https://github.com/adawo-kai'], ['Портфолио', 'https://ilim-alisherov.vercel.app/ru']] },
+    ],
+  },
+  en: {
+    title: 'Planet Ilim — a 3D portfolio made of felt', desc: 'A tiny felt planet with a horse galloping around it. Projects by Ilim Alisherov stand along a shyrdak road.',
+    skip: 'Skip to projects', ride: 'Ride it yourself', back: 'Back to the story', soundOn: 'Turn sound on', soundOff: 'Turn sound off', lang: 'RU', langHref: '../', load: 'Felting the planet', scroll: 'Scroll and the horse gallops', map: 'Stops',
+    hint: 'Arrows or WASD, Shift to go faster', hintTouch: 'Drag anywhere to ride', found: 'Knucklebones', win: 'All seven found! Your horse is now a Tulpar. Press Space to fly', winTouch: 'All seven found! Your horse is now a Tulpar. Second finger to fly', near: 'Open',
+    stops: [
+      { name: 'Start', h: 'Planet Ilim', p: 'I am Ilim Alisherov, a developer from Bishkek. My projects stand along this road. My name means “knowledge” in Kyrgyz.', a: [] },
+      { name: 'JawView', h: 'JawView', p: 'Opens a 3D dental scan from the clinic’s disc right in the browser and explains it in plain words. The scan never leaves your device. First place at “Startup at the Desk”.', a: [['Open the demo', 'https://jawview-delta.vercel.app'], ['Code', 'https://github.com/adawo-kai/jawview']] },
+      { name: 'Mugalim', h: 'Mugalim', p: 'A workspace for teachers: AI drafts the yearly plan, the lesson and the test, and the teacher always decides. The pilot runs at School-Gymnasium No. 1 in Kant.', a: [['Open the site', 'https://mugalim.aalam.team']] },
+      { name: 'Meyman', h: 'Meyman', p: 'Trips around Kyrgyzstan and a system for hotels and guest houses. Built by the AALAM team, where I am one of the developers.', a: [['Open the site', 'https://meyman.app']] },
+      { name: 'Studio 3D', h: 'Studio 3D', p: 'A configurator: spin a product, change its fabric and metal, then place it in your room through the phone camera.', a: [['Build a product', 'https://configurator-blush-rho.vercel.app'], ['Code', 'https://github.com/adawo-kai/studio3d-configurator']] },
+      { name: 'Living Aalam', h: 'Living Aalam', p: 'You type a line and a sun, mountains, a city and a galaxy appear. At the end the stars spell your name.', a: [['Create your world', 'https://aalam-mir.vercel.app'], ['Code', 'https://github.com/adawo-kai/aalam-mir']] },
+      { name: 'Films', h: 'Films from code', p: 'I don’t edit my videos on a timeline. A program draws every frame: camera, light, motion and sound.', a: [['Watch on Instagram', 'https://www.instagram.com/adawo.kai/']] },
+      { name: 'Letter', h: 'Write to me', p: 'Need a website, 3D or a system for your business? Tell me what you want to make.', a: [['Message on Telegram', 'https://t.me/adawokai'], ['GitHub', 'https://github.com/adawo-kai'], ['Portfolio', 'https://ilim-alisherov.vercel.app']] },
+    ],
+  },
+};
