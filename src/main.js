@@ -32,7 +32,7 @@ async function start() {
   // ---------- мир ----------
   const planet = buildPlanet(), road = buildRoad(); scene.add(planet, road);
   const statics = [], scat = [], rnd = mulberry(20), F = Array.from({ length: N }, (_, i) => pathFrame(i / N, frame()));
-  const mat = felt({ key: 'obj', len: 0.055, dens: 9 }), matBig = felt({ key: 'obj', len: 0.085, dens: 6.5 });
+  const mat = felt({ key: 'obj', len: 0.055, dens: 9 }), matDim = felt({ key: 'objdim', len: 0.055, dens: 9, fglow: 'glow*=.12;' }), matBig = felt({ key: 'obj', len: 0.085, dens: 6.5 });
   const basis = new THREE.Matrix4(), xA = V3(), tmp = V3(), tmp2 = V3();
   // поставить предмет: направление, куда смотрит (вектор), масштаб
   function place(dir, face, sc = 1, lift = 0, o = new THREE.Matrix4()) {
@@ -54,7 +54,7 @@ async function start() {
     S.mat = place(S.dir, face, S.k, S.lift || 0);
     S.obj = new THREE.Group(); S.obj.matrixAutoUpdate = false; S.obj.matrix.copy(S.mat); scene.add(S.obj);
     const extra = i === 6 ? { key: 'cinema', fcolor: `if (vFP.y>0.6 && vFP.y<1.94 && vFP.x>-1.14 && vFP.x<0.82 && vFP.z>0.33) { vec2 q=vec2((vFP.x+0.16)/0.98,(vFP.y-1.27)/0.66); float tt=uTime*.45; float ho=-.25+.22*sin(q.x*3.+tt*3.)+.1*sin(q.x*7.-tt*2.); vec3 s=mix(vec3(.95,.42,.12),vec3(.12,.2,.55),q.y*.5+.5); s=mix(s,vec3(1.,.82,.25),smoothstep(.27,.23,length(q-vec2(.45*cos(tt),.25)))); s=mix(s,vec3(.05,.22,.2),step(q.y,ho)); s=mix(s,vec3(.7,.06,.1),step(q.y,ho-.32)); diffuseColor.rgb=s; }`, fglow: 'if (vFP.y>0.6 && vFP.y<1.94 && vFP.x>-1.14 && vFP.x<0.82 && vFP.z>0.33) glow=max(glow,.25+uNight*.35);' } : null;
-    const me = feltMesh(M[S.m], extra ? felt({ len: 0.055, dens: 9, ...extra }) : i === 0 ? felt({ key: 'name', len: 0.075, dens: 8, fglow: 'glow=0.0;' }) : mat); S.obj.add(me); statics.push(me);
+    const me = feltMesh(M[S.m], extra ? felt({ len: 0.055, dens: 9, ...extra }) : i === 0 ? felt({ key: 'name', len: 0.075, dens: 8, fglow: 'glow=0.0;' }) : S.m === 'school' ? matDim : mat); S.obj.add(me); if (!i) S.word = me; statics.push(me);
     if (S.m === 'podium') { const c = feltMesh(M.chair, felt({ key: 'chair', len: 0.055, dens: 9, uniforms: { uFab: chair.fab }, fhead: 'uniform vec3 uFab;\n', fcolor: 'if (dot(diffuseColor.rgb,vec3(1.))>2.4) diffuseColor.rgb = uFab;', fglow: 'glow=0.0;' })); c.position.y = 0.44; S.obj.add(c); statics.push(c); S.spin = c; }
     S.r = i === 0 ? 0 : i === 7 ? 1.0 : 1.85;
     S.camDir = offset(F[i], S.cam[0], S.cam[2]);
@@ -68,7 +68,7 @@ async function start() {
     while (pl.length < n && guard++ < n * 60) { d.set(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1); const l = d.length(); if (l > 1 || l < 0.1) continue; d.multiplyScalar(1 / l); if (!ok(d, pathDist(d), height(d), lakeDist(d))) continue; f.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5); pl.push(place(d.clone(), f, size[0] + rnd() * (size[1] - size[0]), -0.04)); }
     const im = feltMesh(M[name], mt, pl); im.userData.shells = shells; im.userData.minDot = minDot; scene.add(im); scat.push(im); return im;
   }
-  const green = felt({ key: 'tree', len: 0.12, dens: 5, fcolor: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9), smoothstep(1.2,1.9,vFP.y)*.0);', fglow: 'glow=0.0;' });
+  const green = felt({ key: 'tree', len: 0.12, dens: 5, fcolor: 'float nd=length(vViewPosition); if (nd<5.2 && fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>smoothstep(2.6,5.2,nd)) discard;', fglow: 'glow=0.0;' });
   scatter('spruce', 460, green, (d, p, h, l) => p > 2.4 && l > 1.2 && h < 1.5 && noise(d.x * 5, d.y * 5 + 3, d.z * 5) > (p < 4 ? 0.62 : 0.42) && free(d, 0.7), [0.65, 1.35], 5);
   scatter('stone', 120, mat, (d, p, h, l) => p > 1.4 && l > 0.3 && free(d, 0.4), [0.4, 1.1], 3);
   scatter('tulip', 420, felt({ key: 'tulip', len: 0.02, dens: 16, fglow: 'glow=0.0;' }), (d, p, h, l) => p > 1.15 && p < 5 && l > 0.9 && noise(d.x * 9, d.y * 9, d.z * 9) > 0.5 && free(d, 0.0), [0.75, 1.25], 2, 0.6);
@@ -167,15 +167,16 @@ async function start() {
     const io = 1 - Math.pow(1 - S.intro, 3), far = Math.max(1 - io, 0) + (!S.ride ? sst(T0, 6.55, 7) * 0 : 0); wantU.copy(cf.up);
     if (far > 0.001) { wantP.lerp(tmp.copy(cf.right).multiplyScalar(-46 * fit).addScaledVector(cf.up, 26).applyAxisAngle(cf.up, (1 - io) * 1.5), far); wantL.lerp(tmp2.set(0, 0, 0), far); }
     const floor = R + height(tmp.copy(wantP).normalize()) + 0.9; if (wantP.length() < floor) wantP.setLength(floor);
-    const kk = frames < 2 || FT !== null || S.intro < 1 ? 1 : 1 - Math.exp(-dt * (S.ride ? 5 : 6.5)); if (S.intro >= 1 && cp.distanceTo(wantP) > R * 0.9) { cp.copy(wantP); cl.copy(wantL); cu.copy(wantU); } cp.lerp(wantP, kk); { const fl = R + height(tmp.copy(cp).normalize()) + 0.8; if (cp.length() < fl) cp.setLength(fl); } cl.lerp(wantL, kk); cu.lerp(wantU, kk).normalize(); cam.position.copy(cp); cam.up.copy(cu); cam.lookAt(cl);
-    const port = cam.aspect < 1, sx = S.ride ? 0 : port ? 0 : W > 820 ? (near === 0 ? 0.13 : 0.12) : 0.14, sy = S.ride ? 0 : port ? 0.17 : 0; shift.x = damp(shift.x, sx * io, 4, dt); shift.y = damp(shift.y, sy * io, 4, dt); if (frames < 2 || FT !== null) { shift.x = sx; shift.y = sy; } cam.setViewOffset(W, H, -shift.x * W, shift.y * H, W, H);
+    const kk = S.card || frames < 2 || FT !== null || S.intro < 1 ? 1 : 1 - Math.exp(-dt * (S.ride ? 5 : 6.5)); if (S.intro >= 1 && cp.distanceTo(wantP) > R * 0.9) { cp.copy(wantP); cl.copy(wantL); cu.copy(wantU); } cp.lerp(wantP, kk); { const fl = R + height(tmp.copy(cp).normalize()) + 0.8; if (cp.length() < fl) cp.setLength(fl); } cl.lerp(wantL, kk); cu.lerp(wantU, kk).normalize(); cam.position.copy(cp); cam.up.copy(cu); cam.lookAt(cl);
+    const port = cam.aspect < 1, sx = S.card ? 0 : S.ride ? 0 : port ? 0 : W > 820 ? (near === 0 ? 0.13 : 0.12) : 0.14, sy = S.ride || S.card ? 0 : port ? 0.17 : 0; shift.x = damp(shift.x, sx * io, 4, dt); shift.y = damp(shift.y, sy * io, 4, dt); if (frames < 2 || FT !== null || S.card) { shift.x = sx; shift.y = sy; } cam.setViewOffset(W, H, -shift.x * W, shift.y * H, W, H);
     // время суток
     const td = S.ride ? rideDay(dt) : (S.day = T0), sk = sky.material.uniforms; pick(DAY.top, td, sk.a.value); pick(DAY.hor, td, sk.b.value); sk.up.value.copy(cu); sky.position.copy(cam.position); U.uNight.value = pick(DAY.n, td); pick(DAY.sun, td, key.color); key.intensity = pick(DAY.pw, td); hemi.intensity = pick(DAY.amb, td); pick(DAY.sky, td, hemi.color); pick(DAY.gr, td, hemi.groundColor); hemi.position.copy(cf.up); pick(DAY.hor, td, U.uFar.value); U.uFog.value = (port ? 0.2 : 0.42) * (1 - far); U.uRim.value.copy(hemi.color).lerp(key.color, 0.4); U.uRimK.value = 0.62;
     const az = pick(DAY.az, td), el = pick(DAY.el, td); key.target.position.copy(hp); key.target.updateMatrixWorld(); const camR = tmp.crossVectors(tmp2.copy(cl).sub(cp).normalize(), cf.up).normalize(); key.position.copy(hp).addScaledVector(cf.up, 26 * Math.sin(el)).addScaledVector(camR, 26 * Math.cos(el) * Math.sin(az)).addScaledVector(tmp2.crossVectors(cf.up, camR), -26 * Math.cos(el) * Math.cos(az) * 0.5);
     if (far > 0.3) { key.shadow.camera.left = -13; }
     const back = tmp2.copy(cl).sub(cp); back.addScaledVector(cf.up, -back.dot(cf.up)).normalize(); const side = V3().crossVectors(back, cf.up);
-    sunB.position.copy(cp).addScaledVector(back, 34).addScaledVector(side, port ? -5 : -3.5).addScaledVector(cf.up, lerp(S.ride ? 3 : port ? 7 : 6.4, -13, sst(td, 3.2, 5.2))); moonB.position.copy(cp).addScaledVector(back, 34).addScaledVector(side, port ? 1.5 : -1.2).addScaledVector(cf.up, lerp(-16, port ? 2.5 : -0.6, sst(td, 4.8, 6))); for (const g of [sunB, moonB]) { basis.makeBasis(side, cf.up, back.clone().negate()); g.quaternion.setFromRotationMatrix(basis).multiply(new THREE.Quaternion().setFromAxisAngle(tmp.set(0, 0, 1), Math.sin(U.uTime.value * 0.6) * 0.05)); g.scale.setScalar(1.55); g.visible = far < 0.5 && (g === sunB ? td < 5.1 : td > 4.9); }
+    sunB.position.copy(cp).addScaledVector(back, 34).addScaledVector(side, port ? -5 : -3.5).addScaledVector(cf.up, lerp(S.ride ? 3 : port && !S.card ? 9 : 4.4, -13, sst(td, 3.4, 5.2))); moonB.position.copy(cp).addScaledVector(back, 34).addScaledVector(side, port ? 1.5 : -1.2).addScaledVector(cf.up, lerp(-16, port ? 2.5 : -0.6, sst(td, 4.8, 6))); for (const g of [sunB, moonB]) { basis.makeBasis(side, cf.up, back.clone().negate()); g.quaternion.setFromRotationMatrix(basis).multiply(new THREE.Quaternion().setFromAxisAngle(tmp.set(0, 0, 1), Math.sin(U.uTime.value * 0.6) * 0.05)); g.scale.setScalar(1.55); g.visible = far < 0.5 && (g === sunB ? td < 5.1 : td > 4.9); }
     // предметы
+    if (S.pop !== undefined && S.pop < 1) { S.pop = Math.min(1, S.pop + dt / 0.9); const k = S.pop, e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); SITE[0].word.scale.setScalar(Math.max(0.01, calm ? 1 : e)); }
     for (const c of clouds) { const d = tmp.copy(c.d); c.g.position.copy(d).multiplyScalar(R + c.h + Math.sin(U.uTime.value * 0.5 + c.ph) * 0.18); c.g.quaternion.setFromUnitVectors(tmp2.set(0, 1, 0), d); c.g.rotateY(c.ph + Math.sin(U.uTime.value * 0.23 + c.ph) * 0.5); const cd = sst(c.g.position.distanceTo(cam.position), 3, 6); c.g.scale.setScalar(Math.max(0.01, c.s * cd)); c.g.visible = d.dot(cf.up) > 0.45 && cd > 0.02; }
     SITE.forEach((s, i) => { s.obj.visible = s.dir.dot(cf.up) > 0.42 || far > 0.05; }); const pod = SITE[4].spin; pod.rotation.y = U.uTime.value * 0.45; { const k = (U.uTime.value * 0.4) % FAB.length, i = Math.floor(k); chair.fab.value.copy(FAB[i]).lerp(FAB[(i + 1) % FAB.length], sst(k - i, 0.75, 1)); }
     AS.forEach((a, i) => { if (!a.g.visible) return; a.g.position.copy(a.d).multiplyScalar(R + height(a.d) + 0.95 + Math.sin(U.uTime.value * 2 + i) * 0.12); a.g.quaternion.setFromUnitVectors(tmp2.set(0, 1, 0), a.d); a.g.rotateY(U.uTime.value * 1.4); });
@@ -191,7 +192,31 @@ async function start() {
     // подстройка качества
     if (!Q.has('q') && S.intro >= 1 && frames > 30) { fps.push(dt); if (fps.length === 90) { const m = fps.slice().sort((a, b) => a - b)[45]; fps = []; if (m > 0.024 && tier > 0) { tier--; resize(); } } }
   }
-  window.__p = { step, at(t, v) { FT = t; S.test = v; }, win() { AS.forEach((a) => { a.got = true; a.g.visible = false; }); S.won = true; $('#score b').textContent = 7; $('#hint').textContent = touch ? tx.winTouch : tx.win; horse.wings.forEach((w) => (w.visible = true)); },
+  // ---------- имя гостя на холме и открытка ----------
+  const dlg = $('#namedlg'), inp = $('#nameinp'), msg = $('#namemsg'); let guest = '';
+  async function setName(v) {
+    const { nameGeometry } = await import('./letters.js'), g = await nameGeometry(v); if (!g) return false;
+    const o = SITE[0].word, m = feltMesh(g.geo, o.material); m.setShells(TIERS[tier].sh); SITE[0].obj.remove(o); statics.splice(statics.indexOf(o), 1, m); if (o.userData.guest) o.geometry.dispose();
+    for (const [px, py] of g.pins) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 30, 4), thread); t.position.set(px, py + 15, 0); m.add(t); } m.userData.guest = true; SITE[0].obj.add(m); SITE[0].word = m; S.pop = calm ? 1 : 0; if (!calm) m.scale.setScalar(0.01); guest = g.text; $('#nameact').hidden = false; $$('.namebtn').forEach((b) => (b.textContent = tx.nameOther)); B.classList.add('named'); return true;
+  }
+  const link = () => location.origin + location.pathname + '#name=' + encodeURIComponent(guest);
+  $$('.namebtn').forEach((b) => b.addEventListener('click', () => { msg.textContent = ''; dlg.showModal(); inp.select(); }));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  $('#nameform').addEventListener('submit', async (e) => { e.preventDefault(); if (!(await setName(inp.value).catch(() => false))) { msg.textContent = tx.nameBad; inp.focus(); return; } history.replaceState(null, '', '#name=' + encodeURIComponent(guest)); dlg.close(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
+  $('#namelink').addEventListener('click', async (e) => { const b = e.currentTarget; if (touch && navigator.share) { navigator.share({ title: tx.title, url: link() }).catch(() => {}); return; } try { await navigator.clipboard.writeText(link()); b.textContent = tx.copied; } catch { b.textContent = tx.bar; } setTimeout(() => (b.textContent = tx.share), 2500); });
+  function postcard() { // отдельный кадр 1080×1350 с вышитой рамкой
+    const w = 1080, h = 1350, keep = { FT, S: { ...S, pos: S.pos, hd: S.hd }, p: cp.clone(), l: cl.clone(), u: cu.clone(), sx: shift.x, sy: shift.y, pr: renderer.getPixelRatio(), W, H, fit, fov: cam.fov, as: cam.aspect, pop: SITE[0].word.scale.x };
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.size(w, h, 4); W = w; H = h; cam.aspect = w / h; fit = 1.28; cam.fov = 46; cam.updateProjectionMatrix(); SITE[0].word.scale.setScalar(1); S.pop = 1; S.card = true; S.t = 0; FT = 0; cullT = 0; hp.set(0, 0, 0);
+    for (let i = 0; i < 3; i++) step(0.05, 20);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(cv, 0, 0, w, h);
+    x.strokeStyle = '#fff6e4'; x.lineWidth = 56; x.strokeRect(0, 0, w, h); x.beginPath(); x.roundRect(28, 28, w - 56, h - 56, 34); x.lineWidth = 34; x.stroke(); x.strokeStyle = '#c21f2c'; x.lineWidth = 6; x.setLineDash([26, 16]); x.lineCap = 'round'; x.beginPath(); x.roundRect(22, 22, w - 44, h - 44, 34); x.stroke();
+    x.setLineDash([]); x.font = '400 30px "Dela Gothic One"'; const s = 'planeta-ilima.vercel.app', tw = x.measureText(s).width; x.fillStyle = '#fff6e4'; x.beginPath(); x.roundRect(w / 2 - tw / 2 - 30, h - 122, tw + 60, 66, 20); x.fill(); x.fillStyle = '#1a1620'; x.fillText(s, w / 2 - tw / 2, h - 78);
+    FT = keep.FT; S.t = keep.S.t; S.tv = keep.S.tv; S.pop = keep.S.pop; S.card = false; cp.copy(keep.p); cl.copy(keep.l); cu.copy(keep.u); shift.x = keep.sx; shift.y = keep.sy; SITE[0].word.scale.setScalar(keep.pop); resize(); step(0.001, performance.now() / 1000);
+    return c;
+  }
+  $('#namecard').addEventListener('click', () => postcard().toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'planeta-' + guest.toLowerCase().replace(/ /g, '-') + '.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/jpeg', 0.92));
+  { const m = /^#name=(.+)/.exec(location.hash); if (m) { let v = ''; try { v = decodeURIComponent(m[1]); } catch {} inp.value = v.slice(0, 12); await setName(v).catch(() => {}); S.pop = 1; SITE[0].word.scale.setScalar(1); } }
+  window.__p = { postcard, setName, step, at(t, v) { FT = t; S.test = v; }, win() { AS.forEach((a) => { a.got = true; a.g.visible = false; }); S.won = true; $('#score b').textContent = 7; $('#hint').textContent = touch ? tx.winTouch : tx.win; horse.wings.forEach((w) => (w.visible = true)); },
     go(t, speed = 0, intro = 1) {
       FT = t; S.test = speed;
       for (let i = 0; i < 40; i++) { S.intro = intro; step(0.03, 20 + i * 0.03); cullT = i > 36 ? 0 : 9; }

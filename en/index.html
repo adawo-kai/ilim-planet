@@ -25,7 +25,7 @@
 <section class="stop hero" id="s0" data-i="0"><div class="pin"><div class="card">
   <h1>Planet Ilim</h1>
   <p>I am Ilim Alisherov, a developer from Bishkek. My projects stand along this road. My name means “knowledge” in Kyrgyz.</p>
-  <div class="acts first"><button class="btn ridebtn" type="button">Ride it yourself</button><span class="scrollhint">Scroll and the horse gallops</span></div>
+  <div class="acts first"><button class="btn ridebtn" type="button">Ride it yourself</button><button class="btn alt namebtn" type="button">Add your name</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">Save a postcard</button><button class="btn alt" id="namelink" type="button">Share</button></span><span class="scrollhint">Scroll and the horse gallops</span></div>
 </div></div></section>
 <section class="stop" id="s1" data-i="1"><div class="pin"><div class="card">
   <h2>JawView</h2>
@@ -69,6 +69,14 @@
   <p id="score" aria-live="polite">Knucklebones: <b>0</b>/7</p>
   <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><p id="hint"></p></div>
 </div>
+<dialog id="namedlg" aria-labelledby="nameh"><form id="nameform" method="dialog">
+  <h2 id="nameh">Whose planet is this?</h2>
+  <p>Type a name and felt letters will grow on the hill. The name stays in your browser.</p>
+  <label for="nameinp">Name, up to 12 letters</label>
+  <input id="nameinp" name="n" type="text" maxlength="12" autocomplete="given-name" autocapitalize="characters" spellcheck="false" aria-describedby="namemsg" required>
+  <p id="namemsg" role="alert"></p>
+  <div class="acts"><button class="btn" type="submit">Felt the letters</button><button class="btn alt" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+</form></dialog>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

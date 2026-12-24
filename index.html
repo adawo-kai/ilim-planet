@@ -25,7 +25,7 @@
 <section class="stop hero" id="s0" data-i="0"><div class="pin"><div class="card">
   <h1>Планета Илима</h1>
   <p>Я Илим Алишеров, разработчик из Бишкека. Мои проекты стоят вдоль этой дороги. Моё имя по-кыргызски значит «знание».</p>
-  <div class="acts first"><button class="btn ridebtn" type="button">Поехать самому</button><span class="scrollhint">Листайте, конь поскачет</span></div>
+  <div class="acts first"><button class="btn ridebtn" type="button">Поехать самому</button><button class="btn alt namebtn" type="button">Вписать имя</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">Скачать открытку</button><button class="btn alt" id="namelink" type="button">Поделиться</button></span><span class="scrollhint">Листайте, конь поскачет</span></div>
 </div></div></section>
 <section class="stop" id="s1" data-i="1"><div class="pin"><div class="card">
   <h2>JawView</h2>
@@ -69,6 +69,14 @@
   <p id="score" aria-live="polite">Асыки: <b>0</b>/7</p>
   <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><p id="hint"></p></div>
 </div>
+<dialog id="namedlg" aria-labelledby="nameh"><form id="nameform" method="dialog">
+  <h2 id="nameh">Чья это планета?</h2>
+  <p>Напишите имя, и на холме вырастут войлочные буквы. Имя остаётся в вашем браузере.</p>
+  <label for="nameinp">Имя, до 12 букв</label>
+  <input id="nameinp" name="n" type="text" maxlength="12" autocomplete="given-name" autocapitalize="characters" spellcheck="false" aria-describedby="namemsg" required>
+  <p id="namemsg" role="alert"></p>
+  <div class="acts"><button class="btn" type="submit">Свалять буквы</button><button class="btn alt" type="button" onclick="this.closest('dialog').close()">Закрыть</button></div>
+</form></dialog>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

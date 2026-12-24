@@ -31,7 +31,7 @@ return `<!doctype html>
 ${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" data-i="${i}"><div class="pin"><div class="card">
   <h${i ? 2 : 1}>${e(s.h)}</h${i ? 2 : 1}>
   <p>${e(s.p)}</p>
-  <div class="acts${i ? '' : ' first'}">${s.a.map(([n, h], k) => `<a class="btn${k ? ' alt' : ''}" href="${h}" target="_blank" rel="noopener">${e(n)}</a>`).join('')}${i ? '' : `<button class="btn ridebtn" type="button">${e(t.ride)}</button><span class="scrollhint">${e(t.scroll)}</span>`}${i === 7 ? `<button class="btn alt ridebtn" type="button">${e(t.ride)}</button>` : ''}</div>
+  <div class="acts${i ? '' : ' first'}">${s.a.map(([n, h], k) => `<a class="btn${k ? ' alt' : ''}" href="${h}" target="_blank" rel="noopener">${e(n)}</a>`).join('')}${i ? '' : `<button class="btn ridebtn" type="button">${e(t.ride)}</button><button class="btn alt namebtn" type="button">${e(t.nameBtn)}</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">${e(t.card)}</button><button class="btn alt" id="namelink" type="button">${e(t.share)}</button></span><span class="scrollhint">${e(t.scroll)}</span>`}${i === 7 ? `<button class="btn alt ridebtn" type="button">${e(t.ride)}</button>` : ''}</div>
 </div></div></section>`).join('\n')}
 </main>
 <nav class="dots" aria-label="${e(t.map)}">${t.stops.map((s, i) => `<a href="#s${i}" data-i="${i}"><span>${e(s.name)}</span></a>`).join('')}</nav>
@@ -40,6 +40,14 @@ ${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" dat
   <p id="score" aria-live="polite">${e(t.found)}: <b>0</b>/7</p>
   <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><p id="hint"></p></div>
 </div>
+<dialog id="namedlg" aria-labelledby="nameh"><form id="nameform" method="dialog">
+  <h2 id="nameh">${e(t.nameTitle)}</h2>
+  <p>${e(t.nameText)}</p>
+  <label for="nameinp">${e(t.nameLabel)}</label>
+  <input id="nameinp" name="n" type="text" maxlength="12" autocomplete="given-name" autocapitalize="characters" spellcheck="false" aria-describedby="namemsg" required>
+  <p id="namemsg" role="alert"></p>
+  <div class="acts"><button class="btn" type="submit">${e(t.nameGo)}</button><button class="btn alt" type="button" onclick="this.closest('dialog').close()">${e(t.close)}</button></div>
+</form></dialog>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

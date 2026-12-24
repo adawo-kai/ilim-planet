@@ -1,7 +1,7 @@
 // Картинки из живой сцены: public/poster.jpg, public/og.jpg, docs/*.jpg и docs/ride.webp (нужен ffmpeg)
 // node tools/cards.mjs [still|film]
 import puppeteer from 'puppeteer-core';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const what = process.argv[2] || 'still', base = process.env.BASE || 'http://localhost:5180/';
 mkdirSync('docs', { recursive: true });
@@ -14,6 +14,7 @@ try {
     await open(1600, 900);
     await shot('public/poster.jpg', 0, true, 72);
     for (const [i, n] of [[0, 'start'], [1, 'jawview'], [3, 'meyman'], [4, 'studio3d'], [5, 'aalam'], [7, 'letter']]) await shot(`docs/${n}.jpg`, i, false);
+    await p.evaluate(() => window.__p.setName('Айгерим')); writeFileSync('docs/card.jpg', Buffer.from((await p.evaluate(() => { const c = window.__p.postcard(); return c.toDataURL('image/jpeg', 0.88); })).split(',')[1], 'base64'));
     await open(1200, 630); await shot('public/og.jpg', 0, false, 84);
   } else {
     await open(960, 540); await p.evaluate(() => document.body.classList.add('clean'));

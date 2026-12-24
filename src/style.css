@@ -28,7 +28,7 @@ main { position: relative; z-index: 2; pointer-events: none; }
 h1, h2 { font: 400 clamp(34px, 3.5vw, 52px)/1.04 'Dela Gothic One'; letter-spacing: -.01em; text-wrap: balance; }
 .card p { margin-top: 14px; text-wrap: pretty; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; align-items: center; }
-.btn { font: 700 16px/1.2 'Onest Variable'; border: 0; border-radius: 14px; padding: 15px 20px; background: var(--red); color: #fff; text-decoration: none; cursor: pointer; transition: transform .15s, background .15s; }
+.btn { font: 700 16px/1.2 'Onest Variable'; border: 0; border-radius: 14px; padding: 15px 18px; background: var(--red); color: #fff; text-decoration: none; cursor: pointer; transition: transform .15s, background .15s; }
 .btn.alt { background: #eadbb9; color: var(--ink); }
 .btn:hover { transform: translateY(-2px); background: #a01521; } .btn.alt:hover { background: #dfcb9d; }
 .btn:active { transform: translateY(1px); }
@@ -62,5 +62,12 @@ body:not(.loading) .loader { opacity: 0; pointer-events: none; }
   #score { top: 88px; right: 14px; padding: 13px 12px; font-size: 15px; } #exit { left: 14px; }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) { .card { padding: 18px 22px; } h1, h2 { font-size: 26px; } .pin { padding-top: 64px; padding-bottom: 12px; } body { font-size: 15px; } }
-.no3d .card { opacity: 1; visibility: visible; transform: none; pointer-events: auto; } .no3d .stop { height: auto; } .no3d .pin { position: static; height: auto; padding-top: 40px; } .no3d .first { margin: 0; } .no3d .ridebtn, .no3d .scrollhint, .no3d #snd, .no3d .loader { display: none; }
+.no3d .card { opacity: 1; visibility: visible; transform: none; pointer-events: auto; } .no3d .stop { height: auto; } .no3d .pin { position: static; height: auto; padding-top: 40px; } .no3d .first { margin: 0; } .no3d .namebtn, .no3d #nameact, .no3d .ridebtn, .no3d .scrollhint, .no3d #snd, .no3d .loader { display: none; }
 @media (prefers-reduced-motion: reduce) { .card, .btn, #gl { transition-duration: .01s; } .card { transform: none; } }
+#nameact { display: flex; flex-wrap: wrap; gap: 10px; } #nameact[hidden] { display: none; }
+dialog { margin: auto; border: 0; padding: 0; width: min(440px, calc(100vw - 28px)); background: var(--milk); color: var(--ink); border-radius: 26px; }
+dialog::backdrop { background: rgb(26 22 32 / .55); }
+dialog form { position: relative; padding: 32px 30px; } dialog form::before { content: ''; position: absolute; inset: 9px; border: 2.5px dashed var(--red); border-radius: 19px; pointer-events: none; }
+dialog h2 { font-size: 30px; } dialog p { margin-top: 12px; } dialog label { display: block; margin-top: 18px; font-weight: 700; font-size: 15px; }
+dialog input { width: 100%; margin-top: 6px; padding: 13px 15px; font: 400 22px 'Dela Gothic One', 'Onest Variable'; text-transform: uppercase; color: var(--ink); background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; }
+#namemsg { color: #a01521; font-weight: 700; font-size: 15px; min-height: 22px; margin-top: 6px; } dialog .acts { margin-top: 8px; }

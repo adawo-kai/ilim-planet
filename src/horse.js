@@ -10,7 +10,7 @@ export function buildHorse(M) {
   const tail = G(); tail.position.set(0, 1.1, -0.68); tail.add(part('horseTail')); body.add(tail);
   const legs = [[0.15, 0.36, 0], [-0.15, 0.36, 1], [0.15, -0.44, 2], [-0.15, -0.44, 3]].map(([x, z]) => { const u = G(), l = G(); u.position.set(x, 0.9, z); l.position.set(0, -0.42, 0); u.add(part('legUp')); l.add(part('legLow')); u.add(l); body.add(u); return { u, l }; });
   const rider = G(); rider.position.set(0, 1.27, -0.06); rider.add(part('rider', riderMat)); body.add(rider);
-  const wings = [1, -1].map((s) => { const w = G(); w.position.set(s * 0.2, 1.2, 0.1); w.scale.set(s, 1, 1); const m = feltMesh(M.wing, felt({ key: 'wing', len: 0.04, dens: 12, side: THREE.DoubleSide })); w.add(m); all.push(m); w.visible = false; body.add(w); return w; });
+  const wings = [1, -1].map((s) => { const w = G(); w.position.set(s * 0.2, 1.2, 0.1); w.scale.set(s, 1, 1); const m = feltMesh(M.wing, felt({ key: 'wing', len: 0.04, dens: 12, side: THREE.DoubleSide, fglow: 'glow*=.14;' })); w.add(m); all.push(m); w.visible = false; body.add(w); return w; });
   let ph = 0, step = 0; const st = { v: 0, air: 0 };
   return {
     root, all, gold, wings, onStep: null,
