@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { T, LANGS, planetOf } from './content.js';
+import { T, LANGS, ASYKS, planetOf } from './content.js';
 import { R, N, pathFrame, frame, offset, height, pathDist, lakeDist, noise } from './world.js';
 import { U, makeWool, loadModels, felt, feltMesh, cullScatter, mulberry } from './felt.js';
 import { buildPlanet, buildRoad } from './planet.js';
@@ -84,7 +84,7 @@ async function start() {
   { const w = SITE[0].word; w.position.y = 1.2; for (const px of L === 'en' ? [-1.75, -0.8, 0.2, 1.35] : [-2.12, -0.75, 0.63, 2.13]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 30, 4), thread); t.position.set(px, 16.6, 0); w.add(t); } }
   // асыки
   const beamG = new THREE.CylinderGeometry(0.1, 0.26, 4.4, 12, 1, true), beamM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float v; void main(){ v=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float v; void main(){ gl_FragColor=vec4(vec3(1.,.68,.16)*pow(1.-v,1.6)*.55,1.); }' });
-  const AS = [[0.055, 2.9], [0.19, -4.6], [0.31, 5.6], [0.44, -3.4], [0.57, 5.4], [0.7, -5.0], [0.94, 4.4]].map(([t, s]) => { const f = pathFrame(t, frame()), g = feltMesh(M.asyk, felt({ key: 'asyk', len: 0.03, dens: 13, fglow: 'glow=0.35;' })), d = offset(f, s, 0); g.visible = false; g.scale.setScalar(1.5); { const r = new THREE.Mesh(beamG, beamM); r.position.y = 1.9; g.add(r); } scene.add(g); statics.push(g); return { g, d, got: false }; });
+  const AS = ASYKS.map(([t, s]) => { const f = pathFrame(t, frame()), g = feltMesh(M.asyk, felt({ key: 'asyk', len: 0.03, dens: 13, fglow: 'glow=0.35;' })), d = offset(f, s, 0); g.visible = false; g.scale.setScalar(1.5); { const r = new THREE.Mesh(beamG, beamM); r.position.y = 1.9; g.add(r); } scene.add(g); statics.push(g); return { g, d, got: false }; });
 
   const horse = buildHorse(M); scene.add(horse.root); horse.onStep = snd.hoof;
   const roll = feltMesh(M.roll, mat); scene.add(roll); statics.push(roll);
@@ -143,11 +143,15 @@ async function start() {
 
   // в свободной езде сутки идут сами: туда и обратно примерно за четыре минуты
   function rideDay(dt) { S.dir ??= 1; S.day = (S.day ?? 0) + dt * 0.055 * S.dir; if (S.day > 6.6) S.dir = -1; if (S.day < 0.4) S.dir = 1; return S.day; }
+  // уклон земли вокруг точки: вектор «в гору», длина — подъём на единицу пути
+  const gA = V3(), gB = V3(), gP = V3(), grad = V3();
+  function slope(d, w, o = grad) { gA.set(0, 1, 0); if (Math.abs(d.y) > 0.9) gA.set(1, 0, 0); gA.addScaledVector(d, -gA.dot(d)).normalize(); gB.crossVectors(d, gA); const H = (v, k) => Math.max(0, height(gP.copy(d).addScaledVector(v, (k * w) / R).normalize())), a = (H(gA, 1) - H(gA, -1)) / (2 * w), b = (H(gB, 1) - H(gB, -1)) / (2 * w); return o.copy(gA).multiplyScalar(a).addScaledVector(gB, b); }
   function moveRide(dt) {
     const turn = (keys.l ? 1 : 0) - (keys.r ? 1 : 0) - joy.x, go = Math.max(-0.35, (keys.u ? 1 : 0) - (keys.d ? 0.35 : 0) + joy.y), top = (keys.f || Math.abs(joy.y) > 0.95 ? 9.5 : 5.6) * (S.y > 0.2 ? 1.25 : 1);
     S.v = damp(S.v, go * top, 2.6, dt); const a = turn * dt * (1.5 + 0.5 * Math.min(1, Math.abs(S.v) / 5)); S.hd.applyAxisAngle(S.pos, a);
     const nx = tmp.copy(S.pos).addScaledVector(S.hd, (S.v * dt) / R).normalize(); let ok = true;
-    if (S.y < 1.5) { for (const s of solid) { const q = Math.acos(clamp(s.d.dot(nx), -1, 1)) * R; if (q < s.r + 0.45) { const push = tmp2.copy(nx).addScaledVector(s.d, -nx.dot(s.d)).normalize(); nx.copy(s.d).multiplyScalar(Math.cos((s.r + 0.46) / R)).addScaledVector(push, Math.sin((s.r + 0.46) / R)).normalize(); const side = V3().crossVectors(nx, push), sg = side.dot(S.hd) < 0 ? -1 : 1; if (push.dot(S.hd) < -0.2) S.hd.addScaledVector(side, sg * dt * 4 * Math.min(1, Math.abs(S.v))).normalize(); S.v *= 0.985; } } if (lakeDist(nx) < 0.25 && lakeDist(nx) < lakeDist(S.pos)) ok = false; if (height(nx) > 2.6 && height(nx) > height(S.pos)) ok = false; }
+    if (S.y < 1.5) { for (const s of solid) { const q = Math.acos(clamp(s.d.dot(nx), -1, 1)) * R; if (q < s.r + 0.45) { const push = tmp2.copy(nx).addScaledVector(s.d, -nx.dot(s.d)).normalize(); nx.copy(s.d).multiplyScalar(Math.cos((s.r + 0.46) / R)).addScaledVector(push, Math.sin((s.r + 0.46) / R)).normalize(); const side = V3().crossVectors(nx, push), sg = side.dot(S.hd) < 0 ? -1 : 1; if (push.dot(S.hd) < -0.2) S.hd.addScaledVector(side, sg * dt * 4 * Math.min(1, Math.abs(S.v))).normalize(); S.v *= 0.985; } } if (lakeDist(nx) < 0.25 && lakeDist(nx) < lakeDist(S.pos)) ok = false; if (height(nx) > 2.6 && height(nx) > height(S.pos)) ok = false;
+      const st = slope(nx, 1).length(); if (st > 0.95) { grad.multiplyScalar(1 / st); const m = tmp2.copy(nx).sub(S.pos), up = m.dot(grad); if (up > 0) m.addScaledVector(grad, -up); m.addScaledVector(grad, (-Math.min(3, (st - 0.95) * 4) * dt) / R); nx.copy(S.pos).add(m).normalize(); const f = S.hd.dot(grad) * Math.sign(S.v || 1); if (f > 0.2) S.hd.addScaledVector(grad, -Math.sign(S.v || 1) * f * dt * 3 * Math.min(1, Math.abs(S.v))).normalize(); } }
     if (ok) S.pos.copy(nx); else S.v *= 0.8; S.hd.addScaledVector(S.pos, -S.hd.dot(S.pos)).normalize();
     const up = S.won && (keys.j || joy.up); S.vy = damp(S.vy, up ? 3.4 : -3.2, 3, dt); S.y = clamp(S.y + S.vy * dt, 0, 5.2); if (S.y === 0) S.vy = Math.max(0, S.vy);
     if (Math.abs(S.v) > 1 && (moved += dt) > 6) $('#hint').classList.add('gone');
@@ -166,7 +170,8 @@ async function start() {
     if (S.ride) { moveRide(dt); cf.up.copy(S.pos); cf.fwd.copy(S.hd); cf.right.crossVectors(cf.fwd, cf.up); speed = Math.abs(S.v); }
     else { const want = FT ?? storyT(), o = S.t; S.t = FT !== null ? want : damp(S.t, want, calm ? 30 : 3.6, dt); const v = ((S.t - o) / N) * Math.PI * 2 * R * 1.05 / dt; speed = Math.min(12, Math.abs(v)); if (Math.abs(v) > 0.25) S.face = Math.sign(v); if (S.test) speed = S.test; pathFrame(S.t / N, cf); S.y = S.film ? S.film.y || 0 : damp(S.y, 0, 4, dt); }
     // конь
-    const gr = R + height(cf.up) + (pathDist(cf.up) < 0.9 ? 0.09 : 0.02); hp.copy(cf.up).multiplyScalar(gr + S.y); const dirF = tmp.copy(cf.fwd).multiplyScalar(S.ride ? 1 : S.face); if (!S.ride && !S.film) { const nr = Math.round(S.t), tw = nr ? (1 - sst(Math.abs(S.t - nr), 0.02, 0.14)) * 1.3 : 0; dirF.applyAxisAngle(cf.up, -tw * S.face); } basis.makeBasis(xA.crossVectors(cf.up, dirF), cf.up, dirF); const qx = horse.q ||= new THREE.Quaternion().setFromRotationMatrix(basis); qx.slerp(new THREE.Quaternion().setFromRotationMatrix(basis), 1 - Math.exp(-dt * (S.ride ? 14 : 8))); horse.root.quaternion.copy(qx); horse.root.position.copy(hp); horse.update(dt, speed, S.y > 0.15 ? 1 : 0, calm ? 0 : 1, time); horse.gold.value = damp(horse.gold.value, S.won ? 1 : 0, 2, dt);
+    const gr = R + height(cf.up) + (pathDist(cf.up) < 0.9 ? 0.09 : 0.02); hp.copy(cf.up).multiplyScalar(gr + S.y); const dirF = tmp.copy(cf.fwd).multiplyScalar(S.ride ? 1 : S.face); if (!S.ride && !S.film) { const nr = Math.round(S.t), tw = nr ? (1 - sst(Math.abs(S.t - nr), 0.02, 0.14)) * 1.3 : 0; dirF.applyAxisAngle(cf.up, -tw * S.face); } const nU = V3().copy(cf.up); if (S.ride && S.y < 1) { const g = slope(cf.up, 0.7), l = g.length(); nU.addScaledVector(g, (-Math.min(l, 0.6) / Math.max(l, 1e-4)) * (1 - S.y)).normalize(); dirF.addScaledVector(nU, -dirF.dot(nU)).normalize(); }
+    basis.makeBasis(xA.crossVectors(nU, dirF), nU, dirF); const qx = horse.q ||= new THREE.Quaternion().setFromRotationMatrix(basis); qx.slerp(new THREE.Quaternion().setFromRotationMatrix(basis), 1 - Math.exp(-dt * (S.ride ? 14 : 8))); horse.root.quaternion.copy(qx); horse.root.position.copy(hp); horse.update(dt, speed, S.y > 0.15 ? 1 : 0, calm ? 0 : 1, time); horse.gold.value = damp(horse.gold.value, S.won ? 1 : 0, 2, dt);
     // камера
     const T0 = S.t, near = Math.round(T0), w = S.ride ? 0 : 1 - sst(Math.abs(T0 - near), 0.10, 0.36), Si = SITE[near], add = (o, c, k = 1) => o.copy(hp).addScaledVector(cf.right, c[0] * k).addScaledVector(cf.up, c[1] * k).addScaledVector(cf.fwd, c[2] * k);
     const dist = lerp(fit, 1, 0.25), chase = S.ride ? [0, 2.9 + S.y * 0.12, -6.4] : [-2.2 * S.face, 2.9, -6.6 * S.face], chL = S.ride ? [0, 0.9, 2.2] : [0.6 * S.face, 0.8, 2.4 * S.face];

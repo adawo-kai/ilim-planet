@@ -63,6 +63,8 @@ npm run build    # готовый сайт в dist/
 ```bash
 npm run preview                  # собранный сайт на порту 5182
 npm run check -- desktop         # также: phone, ky, en, calm, no3d
+node tools/play.mjs              # «игрок» сам собирает семь асыков и взлетает
+node tools/names.mjs             # тексты на трёх языках и кыргызские окончания
 npm run shot -- имя 1440x900 0 1 2
 npm run cards -- still           # картинки для README и соцсетей
 node tools/film.mjs all          # вертикальный ролик о сайте: 1800 кадров 4K
