@@ -1,10 +1,10 @@
-// Собирает index.html (русский) и en/index.html из src/content.js: текст есть в HTML и без JavaScript.
+// Собирает index.html (русский), ky/index.html и en/index.html из src/content.js: текст есть в HTML и без JavaScript.
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { T } from '../src/content.js';
+import { T, LANGS } from '../src/content.js';
 const e = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const SITE = 'https://planeta-ilima.vercel.app';
 const IMG = [, 'jaw', 'mugalim', 'meyman', 'studio', 'aalam'];
-const page = (l) => { const t = T[l], b = l === 'ru' ? './' : '../';
+const page = (l) => { const t = T[l], url = SITE + LANGS[l][0];
 return `<!doctype html>
 <html lang="${l}">
 <head>
@@ -14,8 +14,8 @@ return `<!doctype html>
 <meta name="description" content="${e(t.desc)}">
 <meta name="theme-color" content="#138a8c">
 <meta property="og:type" content="website"><meta property="og:title" content="${e(t.title)}"><meta property="og:description" content="${e(t.desc)}">
-<meta property="og:image" content="${SITE}/og.jpg"><meta property="og:url" content="${SITE}/${l === 'ru' ? '' : 'en/'}"><meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="${SITE}/${l === 'ru' ? '' : 'en/'}"><link rel="alternate" hreflang="ru" href="${SITE}/"><link rel="alternate" hreflang="en" href="${SITE}/en/">
+<meta property="og:image" content="${SITE}/og.jpg"><meta property="og:url" content="${url}"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${url}">${Object.entries(LANGS).map(([k, v]) => `<link rel="alternate" hreflang="${k}" href="${SITE}${v[0]}">`).join('')}<link rel="alternate" hreflang="x-default" href="${SITE}/">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/src/style.css">
 </head>
@@ -25,8 +25,8 @@ return `<!doctype html>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="loader" role="status"><span>${e(t.load)}</span><i><b id="bar"></b></i></div>
 <header>
-  <a class="logo" href="#s0">${l === 'ru' ? 'Илим' : 'Ilim'}</a>
-  <div class="tools"><button id="snd" type="button" aria-pressed="false" aria-label="${e(t.soundOn)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="lang" href="${t.langHref}" hreflang="${l === 'ru' ? 'en' : 'ru'}">${t.lang}</a></div>
+  <a class="logo" href="#s0">${l === 'en' ? 'Ilim' : 'Илим'}</a>
+  <div class="tools"><button id="snd" type="button" aria-pressed="false" aria-label="${e(t.soundOn)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>${Object.entries(LANGS).filter(([k]) => k !== l).map(([k, v]) => `<a class="lang" href="${v[0]}" hreflang="${k}" lang="${k}" aria-label="${v[1]}, ${v[2]}">${v[1]}</a>`).join('')}</div>
 </header>
 <main>
 ${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" data-i="${i}"><div class="pin"><div class="card" tabindex="-1">${IMG[i] ? `
@@ -56,5 +56,5 @@ ${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" dat
 </body>
 </html>
 `; };
-mkdirSync('en', { recursive: true });
-writeFileSync('index.html', page('ru')); writeFileSync('en/index.html', page('en'));
+mkdirSync('en', { recursive: true }); mkdirSync('ky', { recursive: true });
+writeFileSync('index.html', page('ru')); writeFileSync('en/index.html', page('en')); writeFileSync('ky/index.html', page('ky'));

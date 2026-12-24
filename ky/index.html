@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Илимдин планетасы — кийизден жасалган 3D-портфолио</title>
+<meta name="description" content="Ат чапкан кичинекей кийиз планета. Илим Алишеровдун долбоорлору шырдак жолдун боюнда турат.">
+<meta name="theme-color" content="#138a8c">
+<meta property="og:type" content="website"><meta property="og:title" content="Илимдин планетасы — кийизден жасалган 3D-портфолио"><meta property="og:description" content="Ат чапкан кичинекей кийиз планета. Илим Алишеровдун долбоорлору шырдак жолдун боюнда турат.">
+<meta property="og:image" content="https://planeta-ilima.vercel.app/og.jpg"><meta property="og:url" content="https://planeta-ilima.vercel.app/ky/"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://planeta-ilima.vercel.app/ky/"><link rel="alternate" hreflang="ru" href="https://planeta-ilima.vercel.app/"><link rel="alternate" hreflang="ky" href="https://planeta-ilima.vercel.app/ky/"><link rel="alternate" hreflang="en" href="https://planeta-ilima.vercel.app/en/"><link rel="alternate" hreflang="x-default" href="https://planeta-ilima.vercel.app/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="loading">
+<a class="skip" href="#s1">Долбоорлорго өтүү</a>
+<div class="poster" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="loader" role="status"><span>Планета кийизден жасалууда</span><i><b id="bar"></b></i></div>
+<header>
+  <a class="logo" href="#s0">Илим</a>
+  <div class="tools"><button id="snd" type="button" aria-pressed="false" aria-label="Үндү күйгүзүү"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="lang" href="/" hreflang="ru" lang="ru" aria-label="RU, Русский">RU</a><a class="lang" href="/en/" hreflang="en" lang="en" aria-label="EN, English">EN</a></div>
+</header>
+<main>
+<section class="stop hero" id="s0" data-i="0"><div class="pin"><div class="card" tabindex="-1">
+  <h1>Илимдин планетасы</h1>
+  <p>Мен Илим Алишеров, бишкектик программистмин. Долбоорлорум ушул жолдун боюнда турат. Ысымымдын мааниси — билим.</p>
+  <div class="acts first"><button class="btn ridebtn" type="button">Өзүм чабам</button><button class="btn alt namebtn" type="button">Ысым жазуу</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">Открытканы жүктөө</button><button class="btn alt" id="namelink" type="button">Бөлүшүү</button></span><span class="scrollhint">Ылдый жылдырсаңыз, ат чабат</span></div>
+</div></div></section>
+<section class="stop" id="s1" data-i="1"><div class="pin"><div class="card" tabindex="-1">
+  <img class="shot" src="/thumbs/jaw.webp" width="740" height="416" alt="Башкы экран: JawView" loading="lazy" decoding="async">
+  <h2>JawView</h2>
+  <p>Клиниканын дискиндеги тиштин 3D-сүрөтүн браузерде ачып, жөнөкөй сөз менен түшүндүрөт. Сүрөт түзмөгүңүздөн чыкпайт. «Стартап за партой» сынагында биринчи орун.</p>
+  <div class="acts"><a class="btn" href="https://jawview-delta.vercel.app" target="_blank" rel="noopener">Демону ачуу</a><a class="btn alt" href="https://github.com/adawo-kai/jawview" target="_blank" rel="noopener">Код</a></div>
+</div></div></section>
+<section class="stop" id="s2" data-i="2"><div class="pin"><div class="card" tabindex="-1">
+  <img class="shot" src="/thumbs/mugalim.webp" width="740" height="416" alt="Башкы экран: Мугалим" loading="lazy" decoding="async">
+  <h2>Мугалим</h2>
+  <p>Мугалимдин жумушчу кабинети: жасалма интеллект жылдык пландын, сабактын жана тесттин каралама нускасын даярдайт, чечимди болсо ар дайым мугалим кабыл алат. Пилот Кант шаарындагы №1 мектеп-гимназияда жүрүп жатат.</p>
+  <div class="acts"><a class="btn" href="https://mugalim.aalam.team" target="_blank" rel="noopener">Сайтты ачуу</a></div>
+</div></div></section>
+<section class="stop" id="s3" data-i="3"><div class="pin"><div class="card" tabindex="-1">
+  <img class="shot" src="/thumbs/meyman.webp" width="740" height="416" alt="Башкы экран: Meyman" loading="lazy" decoding="async">
+  <h2>Meyman</h2>
+  <p>Кыргызстан боюнча саякаттар жана мейманканалар менен конок үйлөр үчүн система. Аны AALAM командасы жасайт, мен иштеп чыгуучулардын биримин.</p>
+  <div class="acts"><a class="btn" href="https://meyman.app" target="_blank" rel="noopener">Сайтты ачуу</a></div>
+</div></div></section>
+<section class="stop" id="s4" data-i="4"><div class="pin"><div class="card" tabindex="-1">
+  <img class="shot" src="/thumbs/studio.webp" width="740" height="416" alt="Башкы экран: Studio 3D" loading="lazy" decoding="async">
+  <h2>Studio 3D</h2>
+  <p>Конфигуратор: буюмду айландырып, кездемесин жана металлын алмаштырып, анан телефондун камерасы аркылуу бөлмөңүзгө коюп көрөсүз.</p>
+  <div class="acts"><a class="btn" href="https://configurator-blush-rho.vercel.app" target="_blank" rel="noopener">Конфигураторду ачуу</a><a class="btn alt" href="https://github.com/adawo-kai/studio3d-configurator" target="_blank" rel="noopener">Код</a></div>
+</div></div></section>
+<section class="stop" id="s5" data-i="5"><div class="pin"><div class="card" tabindex="-1">
+  <img class="shot" src="/thumbs/aalam.webp" width="740" height="416" alt="Башкы экран: Тирүү Аалам" loading="lazy" decoding="async">
+  <h2>Тирүү Аалам</h2>
+  <p>Сиз бир сап жазасыз, ошондо күн, тоолор, шаар жана галактика пайда болот. Аягында жылдыздар сиздин ысымыңызды түзөт.</p>
+  <div class="acts"><a class="btn" href="https://aalam-mir.vercel.app" target="_blank" rel="noopener">Өз дүйнөңүздү жаратуу</a><a class="btn alt" href="https://github.com/adawo-kai/aalam-mir" target="_blank" rel="noopener">Код</a></div>
+</div></div></section>
+<section class="stop" id="s6" data-i="6"><div class="pin"><div class="card" tabindex="-1">
+  <h2>Коддон жаралган роликтер</h2>
+  <p>Видеолорумду монтаж программасында жасабайм. Ар бир кадрды код тартат: камераны, жарыкты, кыймылды жана үндү.</p>
+  <div class="acts"><a class="btn" href="https://www.instagram.com/adawo.kai/" target="_blank" rel="noopener">Instagramдан көрүү</a></div>
+</div></div></section>
+<section class="stop" id="s7" data-i="7"><div class="pin"><div class="card" tabindex="-1">
+  <h2>Мага жазыңыз</h2>
+  <p>Сайт, 3D же бизнес үчүн система керекпи? Эмне жасагыңыз келгенин айтып бериңиз.</p>
+  <div class="acts"><a class="btn" href="https://t.me/adawokai" target="_blank" rel="noopener">Telegramга жазуу</a><a class="btn alt" href="https://github.com/adawo-kai" target="_blank" rel="noopener">GitHub</a><a class="btn alt" href="https://ilim-alisherov.vercel.app/ru" target="_blank" rel="noopener">Портфолио</a><button class="btn alt ridebtn" type="button">Өзүм чабам</button></div>
+</div></div></section>
+</main>
+<nav class="dots" aria-label="Аялдамалар"><a href="#s0" data-i="0"><span>Башы</span></a><a href="#s1" data-i="1"><span>JawView</span></a><a href="#s2" data-i="2"><span>Мугалим</span></a><a href="#s3" data-i="3"><span>Meyman</span></a><a href="#s4" data-i="4"><span>Studio 3D</span></a><a href="#s5" data-i="5"><span>Тирүү Аалам</span></a><a href="#s6" data-i="6"><span>Роликтер</span></a><a href="#s7" data-i="7"><span>Кат</span></a></nav>
+<p id="next" aria-hidden="true" hidden></p>
+<div class="ride" hidden>
+  <button id="exit" class="btn" type="button">Баянга кайтуу</button>
+  <p id="score" aria-live="polite"><span>Чүкөлөр: <b>0</b>/7</span> <svg id="arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 20 21l-8-4.6L4 21z" fill="#c21f2c"/></svg></p>
+  <div id="joy" hidden><i></i></div>
+  <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><p id="hint"></p></div>
+</div>
+<dialog id="namedlg" aria-labelledby="nameh"><form id="nameform" method="dialog">
+  <h2 id="nameh">Бул кимдин планетасы?</h2>
+  <p>Ысымды жазыңыз, дөбөнүн үстүндө кийиз тамгалар пайда болот. Ысым браузериңизде гана калат.</p>
+  <label for="nameinp">Ысым, 18 тамгага чейин</label>
+  <input id="nameinp" name="n" type="text" maxlength="18" autocomplete="given-name" autocapitalize="characters" spellcheck="false" aria-describedby="namemsg" required>
+  <p id="namemsg" role="alert"></p>
+  <div class="acts"><button class="btn" type="submit">Тамгаларды жасоо</button><button class="btn alt" type="button" onclick="this.closest('dialog').close()">Жабуу</button></div>
+</form></dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

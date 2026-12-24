@@ -16,7 +16,7 @@ try {
   p.on('pageerror', (e) => errs.add('PAGE ' + String(e.stack).slice(0, 400)));
   let bytes = 0; const cdp = await p.createCDPSession(); await cdp.send('Network.enable'); cdp.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; });
   const t0 = Date.now();
-  await p.goto(base + (only === 'en' ? 'en/' : ''), { waitUntil: 'domcontentloaded' });
+  await p.goto(base + (only === 'en' || only === 'ky' ? only + '/' : ''), { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => document.body.matches('.ready,.no3d'));
   log('готово за', Date.now() - t0, 'мс, передано', Math.round(bytes / 1024), 'КБ, режим', await p.evaluate(() => document.body.className), await p.title());
   if (only === 'no3d') {

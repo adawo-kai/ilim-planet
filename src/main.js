@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { T } from './content.js';
+import { T, LANGS, planetOf } from './content.js';
 import { R, N, pathFrame, frame, offset, height, pathDist, lakeDist, noise } from './world.js';
 import { U, makeWool, loadModels, felt, feltMesh, cullScatter, mulberry } from './felt.js';
 import { buildPlanet, buildRoad } from './planet.js';
@@ -9,7 +9,7 @@ import * as snd from './audio.js';
 
 let FT = new URLSearchParams(location.search).get('t'); FT = FT === null ? null : +FT; // отладка: закрепить остановку
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], B = document.body;
-const L = document.documentElement.lang === 'en' ? 'en' : 'ru', tx = T[L], Q = new URLSearchParams(location.search);
+const L = LANGS[document.documentElement.lang] ? document.documentElement.lang : 'ru', tx = T[L], Q = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
 const { lerp, clamp, smoothstep: sst, damp } = THREE.MathUtils;
 const V3 = () => new THREE.Vector3();
@@ -41,7 +41,7 @@ async function start() {
   }
   // где стоит постройка и камера у каждой остановки
   const SITE = [
-    { m: L === 'ru' ? 'name_ru' : 'name_en', s: 5.6, a: -0.3, k: 1.12, cam: [-10.2, 2.5, -1.6], look: [2.4, 1.05, -0.2], lift: -0.05 },
+    { m: L === 'en' ? 'name_en' : 'name_ru', s: 5.6, a: -0.3, k: 1.12, cam: [-10.2, 2.5, -1.6], look: [2.4, 1.05, -0.2], lift: -0.05 },
     { m: 'jaw', s: 3.9, a: 1.9, k: 1.05 }, { m: 'school', s: 4.2, a: 2.2, k: 0.98 }, { m: 'house', s: 4.0, a: 2.2, k: 0.95 },
     { m: 'podium', s: 3.8, a: 2.0, k: 1 }, { m: 'tower', s: 3.8, a: 2.0, k: 1.05 }, { m: 'cinema', s: 3.9, a: 2.2, k: 1 }, { m: 'balbal', s: 3.0, a: 1.7, k: 1.15 },
   ];
@@ -81,7 +81,7 @@ async function start() {
   // солнце и луна тоже на нитках
   const hang = (n, col, k) => { const g = new THREE.Group(), m = feltMesh(M[n], new Proxy(felt({ key: n, len: 0.1, dens: 4, fglow: `glow=${k.toFixed(2)};` }), {})), t = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 60, 4), thread); t.position.y = 31; m.castShadow = m.receiveShadow = false; g.add(m, t); scene.add(g); statics.push(m); return g; };
   const sunB = hang('sunball', 0, 0.34), moonB = hang('moonball', 0, 0.3);
-  { const w = SITE[0].word; w.position.y = 1.2; for (const px of L === 'ru' ? [-2.12, -0.75, 0.63, 2.13] : [-1.75, -0.8, 0.2, 1.35]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 30, 4), thread); t.position.set(px, 16.6, 0); w.add(t); } }
+  { const w = SITE[0].word; w.position.y = 1.2; for (const px of L === 'en' ? [-1.75, -0.8, 0.2, 1.35] : [-2.12, -0.75, 0.63, 2.13]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 30, 4), thread); t.position.set(px, 16.6, 0); w.add(t); } }
   // асыки
   const beamG = new THREE.CylinderGeometry(0.1, 0.26, 4.4, 12, 1, true), beamM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float v; void main(){ v=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float v; void main(){ gl_FragColor=vec4(vec3(1.,.68,.16)*pow(1.-v,1.6)*.55,1.); }' });
   const AS = [[0.055, 2.9], [0.19, -4.6], [0.31, 5.6], [0.44, -3.4], [0.57, 5.4], [0.7, -5.0], [0.94, 4.4]].map(([t, s]) => { const f = pathFrame(t, frame()), g = feltMesh(M.asyk, felt({ key: 'asyk', len: 0.03, dens: 13, fglow: 'glow=0.35;' })), d = offset(f, s, 0); g.visible = false; g.scale.setScalar(1.5); { const r = new THREE.Mesh(beamG, beamM); r.position.y = 1.9; g.add(r); } scene.add(g); statics.push(g); return { g, d, got: false }; });
@@ -103,6 +103,9 @@ async function start() {
 
   // ---------- размер ----------
   const shift = { x: 0, y: 0 }; let fit = 1;
+  // длинное имя гостя не должно вылезать из карточки
+  function fitTitle() { const h = $('#s0 h1'); h.style.fontSize = ''; if (h.scrollWidth > h.clientWidth) h.style.fontSize = Math.max(15, Math.floor(parseFloat(getComputedStyle(h).fontSize) * h.clientWidth / h.scrollWidth * 0.98)) + 'px'; }
+  addEventListener('resize', fitTitle);
   function resize() {
     W = innerWidth; H = $('#gl').clientHeight || innerHeight; const q = TIERS[tier]; renderer.setPixelRatio(Math.min(devicePixelRatio, q.dpr)); renderer.setSize(W, H, false);
     const pr = renderer.getPixelRatio(); post.size(Math.round(W * pr), Math.round(H * pr), q.ms); cam.aspect = W / H; fit = clamp(1.5 / cam.aspect, 1, 1.75); cam.fov = cam.aspect < 1 ? 46 : 36; cam.updateProjectionMatrix();
@@ -135,7 +138,7 @@ async function start() {
   $('#snd').addEventListener('click', (e) => { const on = snd.toggle(); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.setAttribute('aria-label', on ? tx.soundOff : tx.soundOn); });
   document.addEventListener('visibilitychange', () => snd.quiet(document.hidden));
   $$('a[href^="#s"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (S.ride) ride(false); const i = +a.hash.slice(2); scrollTo({ top: Math.min(i * secH + (i && i < N - 1 ? 4 : 0), document.documentElement.scrollHeight - innerHeight), behavior: calm ? 'auto' : 'smooth' }); focusTo = i; if (active === i) active = -1; }));
-  $('.lang').addEventListener('click', (e) => { e.currentTarget.href = tx.langHref + location.hash; });
+  $$('.lang').forEach((a) => a.addEventListener('click', () => { a.href = LANGS[a.lang][0] + location.hash; }));
   const FAB = col(['#c21f2c', '#138a8c', '#e8a126', '#2b2f77', '#ef8a8f']); let last = 0, active = -1, fps = [], frames = 0, wasV = 0; const info = { calls: 0, tris: 0 };
 
   // в свободной езде сутки идут сами: туда и обратно примерно за четыре минуты
@@ -173,16 +176,16 @@ async function start() {
     if (far > 0.001) { wantP.lerp(tmp.copy(cf.right).multiplyScalar(-34 * fit).addScaledVector(cf.up, 40 * fit).applyAxisAngle(cf.up, (1 - io) * 1.2), far); wantL.lerp(tmp2.set(0, 0, 0), far); }
     const floor = R + height(tmp.copy(wantP).normalize()) + 0.9; if (wantP.length() < floor) wantP.setLength(floor);
     const kk = S.card || frames < 2 || FT !== null || S.intro < 1 ? 1 : 1 - Math.exp(-dt * (S.ride ? 5 : 6.5)); if (S.intro >= 1 && cp.distanceTo(wantP) > R * 0.9) { cp.copy(wantP); cl.copy(wantL); cu.copy(wantU); } cp.lerp(wantP, kk); { const fl = R + height(tmp.copy(cp).normalize()) + 0.8; if (cp.length() < fl) cp.setLength(fl); } cl.lerp(wantL, kk); cu.lerp(wantU, kk).normalize(); if (S.film?.cam) S.film.cam(cp, cl, cu, hp, cf); cam.position.copy(cp); cam.up.copy(cu); cam.lookAt(cl);
-    const port = cam.aspect < 1, sx = S.card ? 0 : S.ride ? 0 : port ? 0 : H < 560 ? 0.21 : W > 820 ? (near === 0 ? 0.13 : 0.12) : 0.14, sy = S.ride || S.card ? 0 : port ? 0.17 : 0; shift.x = damp(shift.x, sx * io, 4, dt); shift.y = damp(shift.y, sy * io, 4, dt); if (frames < 2 || FT !== null || S.card) { shift.x = sx; shift.y = sy; } cam.setViewOffset(W, H, -shift.x * W, shift.y * H, W, H);
+    const port = cam.aspect < 1, sx = S.card ? 0 : S.ride ? 0 : port ? 0 : H < 560 ? 0.21 : W > 820 ? (near === 0 ? 0.13 : 0.12) : 0.14, sy = S.ride || S.card ? 0 : port ? (S.film?.sy ?? 0.17) : 0; shift.x = damp(shift.x, sx * io, 4, dt); shift.y = damp(shift.y, sy * io, 4, dt); if (frames < 2 || FT !== null || S.card) { shift.x = sx; shift.y = sy; } cam.setViewOffset(W, H, -shift.x * W, shift.y * H, W, H);
     // время суток
     const td = S.film?.td ?? (S.ride ? rideDay(dt) : (S.day = T0)), sk = sky.material.uniforms; pick(DAY.top, td, sk.a.value); pick(DAY.hor, td, sk.b.value); sk.up.value.copy(cu); sky.position.copy(cam.position); U.uNight.value = pick(DAY.n, td); pick(DAY.sun, td, key.color); key.intensity = pick(DAY.pw, td); hemi.intensity = pick(DAY.amb, td); pick(DAY.sky, td, hemi.color); pick(DAY.gr, td, hemi.groundColor); hemi.position.copy(cf.up); pick(DAY.hor, td, U.uFar.value); U.uNear.value = damp(U.uNear.value, S.ride ? 7.4 : 5.2, 3, dt); U.uFog.value = (port ? 0.2 : 0.42) * (1 - far); U.uRim.value.copy(hemi.color).lerp(key.color, 0.4); U.uRimK.value = 0.62;
     const az = pick(DAY.az, td), el = pick(DAY.el, td); key.target.position.copy(hp); key.target.updateMatrixWorld(); const camR = tmp.crossVectors(tmp2.copy(cl).sub(cp).normalize(), cf.up).normalize(); key.position.copy(hp).addScaledVector(cf.up, 26 * Math.sin(el)).addScaledVector(camR, 26 * Math.cos(el) * Math.sin(az)).addScaledVector(tmp2.crossVectors(cf.up, camR), -26 * Math.cos(el) * Math.cos(az) * 0.5);
     if (far > 0.3) { key.shadow.camera.left = -13; }
     const back = tmp2.copy(cl).sub(cp); back.addScaledVector(cf.up, -back.dot(cf.up)).normalize(); const side = V3().crossVectors(back, cf.up);
-    sunB.position.copy(cp).addScaledVector(back, 34).addScaledVector(side, port ? -5 : -3.5).addScaledVector(cf.up, lerp(S.ride ? 3 : port && !S.card ? 9 : 4.4, -13, sst(td, 3.4, 5.2))); moonB.position.copy(cp).addScaledVector(back, 34).addScaledVector(side, port ? 1.5 : -1.2).addScaledVector(cf.up, lerp(-16, port ? 2.5 : -0.6, sst(td, 4.8, 6))); for (const g of [sunB, moonB]) { basis.makeBasis(side, cf.up, back.clone().negate()); g.quaternion.setFromRotationMatrix(basis).multiply(new THREE.Quaternion().setFromAxisAngle(tmp.set(0, 0, 1), Math.sin(U.uTime.value * 0.6) * 0.05)); g.scale.setScalar(1.55); g.visible = far < 0.5 && (g === sunB ? td < 5.1 : td > 4.9); }
+    sunB.position.copy(cp).addScaledVector(back, 34).addScaledVector(side, port ? (S.film?.sunX ?? -5) : -3.5).addScaledVector(cf.up, lerp(S.ride ? 3 : port && !S.card ? 9 : 4.4, -13, sst(td, 3.4, 5.2))); moonB.position.copy(cp).addScaledVector(back, 34).addScaledVector(side, port ? 1.5 : -1.2).addScaledVector(cf.up, lerp(-16, port ? 2.5 : -0.6, sst(td, 4.8, 6))); for (const g of [sunB, moonB]) { basis.makeBasis(side, cf.up, back.clone().negate()); g.quaternion.setFromRotationMatrix(basis).multiply(new THREE.Quaternion().setFromAxisAngle(tmp.set(0, 0, 1), Math.sin(U.uTime.value * 0.6) * 0.05)); g.scale.setScalar(1.55); g.visible = far < 0.5 && (g === sunB ? td < 5.1 : td > 4.9); }
     // предметы
     if (S.pop !== undefined && S.pop < 1) { S.pop = Math.min(1, S.pop + dt / 0.9); const k = S.pop, e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); SITE[0].word.scale.setScalar(Math.max(0.01, calm ? 1 : e)); }
-    for (const c of clouds) { const d = tmp.copy(c.d); c.g.position.copy(d).multiplyScalar(R + c.h + Math.sin(U.uTime.value * 0.5 + c.ph) * 0.18); c.g.quaternion.setFromUnitVectors(tmp2.set(0, 1, 0), d); c.g.rotateY(c.ph + Math.sin(U.uTime.value * 0.23 + c.ph) * 0.5); const cd = sst(c.g.position.distanceTo(cam.position), 3, 6); c.g.scale.setScalar(Math.max(0.01, c.s * cd)); c.g.visible = d.dot(cf.up) > 0.45 && cd > 0.02; }
+    for (const c of clouds) { const d = tmp.copy(c.d); c.g.position.copy(d).multiplyScalar(R + c.h + Math.sin(U.uTime.value * 0.5 + c.ph) * 0.18); c.g.quaternion.setFromUnitVectors(tmp2.set(0, 1, 0), d); c.g.rotateY(c.ph + Math.sin(U.uTime.value * 0.23 + c.ph) * 0.5); const cd = sst(c.g.position.distanceTo(cam.position), 3, 6); c.g.scale.setScalar(Math.max(0.01, c.s * cd)); c.g.visible = d.dot(cf.up) > 0.45 && cd > 0.02 && !S.film?.clear; }
     SITE.forEach((s, i) => { s.obj.visible = s.dir.dot(cf.up) > 0.42 || far > 0.05; }); const pod = SITE[4].spin; pod.rotation.y = U.uTime.value * 0.45; { const k = (U.uTime.value * 0.4) % FAB.length, i = Math.floor(k); chair.fab.value.copy(FAB[i]).lerp(FAB[(i + 1) % FAB.length], sst(k - i, 0.75, 1)); }
     AS.forEach((a, i) => { if (!a.g.visible) return; a.g.position.copy(a.d).multiplyScalar(R + height(a.d) + 0.95 + Math.sin(U.uTime.value * 2 + i) * 0.12); a.g.quaternion.setFromUnitVectors(tmp2.set(0, 1, 0), a.d); a.g.rotateY(U.uTime.value * 1.4); });
     planet.children.forEach((m) => (m.visible = far > 0.05 || m.userData.c.dot(cf.up) > -0.05));
@@ -205,7 +208,7 @@ async function start() {
   async function setName(v) {
     const { nameGeometry } = await import('./letters.js'), g = await nameGeometry(v); if (!g) return false;
     const o = SITE[0].word, m = feltMesh(g.geo, o.material); m.setShells(TIERS[tier].sh); SITE[0].obj.remove(o); statics.splice(statics.indexOf(o), 1, m); if (o.userData.guest) o.geometry.dispose();
-    for (const [px, py] of g.pins) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 30, 4), thread); t.position.set(px, py + 15, 0); m.add(t); } m.userData.guest = true; SITE[0].obj.add(m); SITE[0].word = m; S.pop = calm ? 1 : 0; if (!calm) m.scale.setScalar(0.01); guest = g.text; $('#s0 h1').textContent = tx.planet + ' ' + nice(); $('#nameact').hidden = false; $$('.namebtn').forEach((b) => (b.textContent = tx.nameOther)); B.classList.add('named'); return true;
+    for (const [px, py] of g.pins) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 30, 4), thread); t.position.set(px, py + 15, 0); m.add(t); } m.userData.guest = true; SITE[0].obj.add(m); SITE[0].word = m; S.pop = calm ? 1 : 0; if (!calm) m.scale.setScalar(0.01); guest = g.text; $('#s0 h1').textContent = planetOf(L, nice()); fitTitle(); $('#nameact').hidden = false; $$('.namebtn').forEach((b) => (b.textContent = tx.nameOther)); B.classList.add('named'); return true;
   }
   const link = () => location.origin + location.pathname + '#name=' + encodeURIComponent(guest);
   $$('.namebtn').forEach((b) => b.addEventListener('click', () => { msg.textContent = ''; dlg.showModal(); inp.select(); }));
@@ -218,7 +221,7 @@ async function start() {
     for (let i = 0; i < 3; i++) step(0.05, 20);
     const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(cv, 0, 0, w, h);
     x.strokeStyle = '#fff6e4'; x.lineWidth = 56; x.strokeRect(0, 0, w, h); x.beginPath(); x.roundRect(28, 28, w - 56, h - 56, 34); x.lineWidth = 34; x.stroke(); x.strokeStyle = '#c21f2c'; x.lineWidth = 6; x.setLineDash([26, 16]); x.lineCap = 'round'; x.beginPath(); x.roundRect(22, 22, w - 44, h - 44, 34); x.stroke();
-    x.setLineDash([]); x.textAlign = 'center'; const s = tx.planet + ' ' + nice(); let fs = 82; do x.font = `400 ${--fs}px "Dela Gothic One", "Onest Variable"`; while (x.measureText(s).width > w - 230); const tw = Math.max(520, x.measureText(s).width);
+    x.setLineDash([]); x.textAlign = 'center'; const s = planetOf(L, nice()); let fs = 82; do x.font = `400 ${--fs}px "Dela Gothic One", "Onest Variable"`; while (x.measureText(s).width > w - 230); const tw = Math.max(520, x.measureText(s).width);
     x.fillStyle = '#fff6e4'; x.beginPath(); x.roundRect(w / 2 - tw / 2 - 52, h - 300, tw + 104, 204, 40); x.fill(); x.fillStyle = '#1a1620'; x.fillText(s, w / 2, h - 205 + fs * 0.12); x.fillStyle = '#c21f2c'; x.font = '400 30px "Dela Gothic One"'; x.fillText('planeta-ilima.vercel.app', w / 2, h - 134);
     FT = keep.FT; S.t = keep.S.t; S.tv = keep.S.tv; S.pop = keep.S.pop; S.card = false; cp.copy(keep.p); cl.copy(keep.l); cu.copy(keep.u); shift.x = keep.sx; shift.y = keep.sy; SITE[0].word.scale.setScalar(keep.pop); resize(); step(0.001, performance.now() / 1000);
     return c;

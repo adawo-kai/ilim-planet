@@ -11,12 +11,12 @@ const kick = make(0.28, (t) => Math.sin(2 * Math.PI * (48 * t + 9 * (1 - Math.ex
 const bassN = (s, d) => make(d, (t) => { const p = 2 * Math.PI * hz(s) * t; return (Math.sin(p) + 0.35 * Math.sin(2 * p) + 0.12 * Math.sin(3 * p)) * Math.min(1, t * 90) * Math.exp(-t * 2.4) * Math.min(1, (d - t) * 30); });
 const ROOT = [0, 0, -4, -2], A = [[0, 0], [3, 0.5], [4, 0.75], [3, 1], [2, 1.25], [1, 1.5], [0, 2], [2, 2.5], [3, 2.75], [4, 3], [3, 3.5]], Bm = [[5, 0], [4, 0.25], [5, 0.5], [6, 1], [5, 1.5], [4, 1.75], [3, 2], [4, 2.5], [3, 2.75], [2, 3], [0, 3.5]];
 for (let bar = 0; bar < 14; bar++) { // такт = 2 с
-  const t0 = bar * 2, soft = bar === 0 || bar === 13, mel = bar % 4 === 3 || (bar >= 8 && bar % 2 === 1) ? Bm : A, root = ROOT[bar % 4];
-  for (const [i, b] of mel) { const s = SC[i] + (root === -4 && i === 0 ? 3 : 0); put(t0 + b * B, pluck(hz(s + 12), 1.2, 2), soft ? 0.3 : 0.42, -0.18); if (b % 1 === 0) put(t0 + b * B + 0.012, pluck(hz(s), 1.5), 0.3, 0.2); }
-  if (bar >= 1 && bar < 13) for (let q = 0; q < 4; q++) { put(t0 + q * B, kick, bar >= 1 ? 0.6 : 0); if (q % 2) put(t0 + q * B, dap, 0.42, 0.1); for (const o of [0.25, 0.5, 0.75]) put(t0 + (q + o) * B, tick, 0.16 + 0.08 * (o === 0.5), 0.35); put(t0 + q * B, bassN(root - 12, 0.46), 0.3); }
-  else put(t0, bassN(root - 12, 1.9), 0.3);
+  const t0 = bar * 2, soft = bar === 0 || bar >= 13, mel = bar % 4 === 3 || (bar >= 8 && bar % 2 === 1) ? Bm : A, root = ROOT[bar % 4];
+  for (const [i, b] of mel) { if (t0 + b * B >= 25.4 && t0 < 26 || t0 === 26) continue; const s = SC[i] + (root === -4 && i === 0 ? 3 : 0); put(t0 + b * B, pluck(hz(s + 12), 1.2, 2), soft ? 0.3 : 0.42, -0.18); if (b % 1 === 0) put(t0 + b * B + 0.012, pluck(hz(s), 1.5), 0.3, 0.2); }
+  if (bar >= 1 && bar < 13) for (let q = 0; q < 4; q++) { if (t0 + q * B >= 25.4) continue; put(t0 + q * B, kick, bar >= 1 ? 0.6 : 0); if (q % 2) put(t0 + q * B, dap, 0.42, 0.1); for (const o of [0.25, 0.5, 0.75]) put(t0 + (q + o) * B, tick, 0.16 + 0.08 * (o === 0.5), 0.35); put(t0 + q * B, bassN(root - 12, 0.46), 0.3); }
+  else if (bar !== 13) put(t0, bassN(root - 12, 1.9), 0.3);
 }
-[0, 7, 12, 15, 19].forEach((s, i) => put(28 + i * 0.06, pluck(hz(s), 1.9), 0.5, (i - 2) * 0.2)); put(28, bassN(-12, 1.9), 0.42); put(28, kick, 0.6);
+[0, 7, 12, 15, 19].forEach((s, i) => put(26 + i * 0.06, pluck(hz(s), 1.9), 0.5, (i - 2) * 0.2)); put(26, bassN(-12, 1.9), 0.42); put(26, kick, 0.7); [[5, 27.5], [4, 27.75], [3, 28], [2, 28.25], [0, 28.5]].forEach(([i, t]) => put(t, pluck(hz(SC[i] + 12), 1.4, 2), 0.32, -0.15)); put(28.5, bassN(-12, 1.4), 0.26);
 // ---- события из кадров
 const ev = readdirSync('film').filter((f) => /^part_\d+\.json$/.test(f)).sort().flatMap((f) => JSON.parse(readFileSync('film/' + f, 'utf8')));
 const hoof = [0, 1, 2].map((k) => make(0.11, (t) => Math.sin(2 * Math.PI * (70 + k * 9 + 110 * Math.exp(-t * 60)) * t) * Math.exp(-t * 42))), grass = lpNoise(0.07, () => 1800, (t) => 3 * Math.exp(-t * 60));
@@ -24,12 +24,12 @@ const whoosh = lpNoise(0.5, (t) => 300 + 3800 * Math.sin((Math.PI * t) / 0.5) **
 const wind = lpNoise(4.6, (t) => 420 + 260 * Math.sin(t * 2.1), (t) => 1.4 * Math.sin((Math.PI * t) / 4.6)), bell = (s) => make(0.9, (t) => (Math.sin(2 * Math.PI * hz(s) * 4 * t) + 0.5 * Math.sin(2 * Math.PI * hz(s) * 8.02 * t) * Math.exp(-t * 6)) * Math.exp(-t * 6) * Math.min(1, t * 400));
 const thump = make(0.2, (t) => Math.sin(2 * Math.PI * (90 * t + 3 * (1 - Math.exp(-t * 40)))) * Math.exp(-t * 20)), pop = make(0.09, (t) => Math.sin(2 * Math.PI * (320 + 900 * t * 6) * t) * Math.exp(-t * 40));
 let h = 0; for (const [n, t, v] of ev) {
-  if (n === 'hoof' && t > 2.9 && t < 17) { put(t, hoof[h++ % 3], 0.5, h % 2 ? -0.15 : 0.15); put(t, grass, 0.12); }
+  if (n === 'hoof' && t > 2.9 && (t < 18.5 || t > 22)) { put(t, hoof[h++ % 3], 0.5, h % 2 ? -0.15 : 0.15); put(t, grass, 0.12); }
   if (n === 'cut' && t > 0.5) { put(t - 0.25, whoosh, 0.24, v % 2 ? 0.4 : -0.4); put(t + 0.03, pop, 0.22); }
   if (n === 'asyk') { put(t, bell(SC[v % 9]), 0.24, 0.2); put(t + 0.06, bell(SC[(v + 2) % 9]), 0.14, -0.2); }
   if (n === 'name') { for (let i = 0; i < 6; i++) put(t + 0.1 + i * 0.055, thump, 0.34, -0.5 + i * 0.2); put(t + 0.45, bell(12), 0.12); }
 }
-[0, 3, 7, 12, 15, 19].forEach((s, i) => put(15 + i * 0.07, bell(s), 0.2, -0.4 + i * 0.16)); for (let t = 16.4; t < 21.4; t += 0.571) put(t, flap, 0.42); put(17, wind, 0.4);
+[0, 3, 7, 12, 15, 19].forEach((s, i) => put(17.5 + i * 0.07, bell(s), 0.2, -0.4 + i * 0.16)); for (let t = 18.9; t < 21.9; t += 0.571) put(t, flap, 0.42); put(18.7, wind, 0.36);
 // лёгкое эхо и сборка
 for (const [d, g] of [[0.187, 0.16], [0.311, 0.1]]) { const k = Math.round(d * SR); for (let i = N - 1; i >= k; i--) { L[i] += Rr[i - k] * g; Rr[i] += L[i - k] * g; } }
 const b = Buffer.alloc(44 + N * 4); b.write('RIFF', 0); b.writeUInt32LE(36 + N * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(N * 4, 40);

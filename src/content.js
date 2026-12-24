@@ -1,10 +1,18 @@
 // Тексты. Каждая остановка: заголовок, один абзац, ссылки.
+export const LANGS = { ru: ['/', 'RU', 'Русский'], ky: ['/ky/', 'KG', 'Кыргызча'], en: ['/en/', 'EN', 'English'] };
+// «Планета Айгерим», «Planet Aigerim», «Айгеримдин планетасы»: в кыргызском окончание зависит от последней гласной и последней буквы
+export function planetOf(l, name) {
+  if (l !== 'ky') return (l === 'en' ? 'Planet ' : 'Планета ') + name;
+  const s = name.toLowerCase(), v = s.match(/[аыяоёуюеэиөү]/g)?.at(-1); if (!v || !/[а-яёөүң]$/.test(s)) return 'Планета: ' + name;
+  const e = s.at(-1), c = /[аыяоёуюеэиөү]/.test(e) ? 'н' : /[кпстшчфхцщбгв]/.test(e) ? 'т' : 'д', h = /[аыя]/.test(v) ? 'ы' : /[оёую]/.test(v) ? 'у' : /[өү]/.test(v) ? 'ү' : 'и';
+  return `${name}${c}${h}н планетасы`;
+}
 export const T = {
   ru: {
     title: 'Планета Илима — 3D-портфолио из войлока', desc: 'Маленькая войлочная планета, по которой скачет конь. Проекты Илима Алишерова стоят вдоль дороги-шырдака.',
-    skip: 'К проектам', ride: 'Поехать самому', back: 'Вернуться к рассказу', soundOn: 'Включить звук', soundOff: 'Выключить звук', lang: 'EN', langHref: './en/', load: 'Валяем планету', scroll: 'Листайте, конь поскачет', map: 'Остановки',
+    skip: 'К проектам', ride: 'Поехать самому', back: 'Вернуться к рассказу', soundOn: 'Включить звук', soundOff: 'Выключить звук', load: 'Валяем планету', scroll: 'Листайте, конь поскачет', map: 'Остановки',
     hint: 'Стрелки или WASD, Shift быстрее. Найдите семь асыков — золотых косточек. Стрелка вверху ведёт к ближайшему', hintTouch: 'Ведите пальцем по экрану. Найдите семь асыков — золотых косточек. Стрелка вверху ведёт к ближайшему', found: 'Асыки', win: 'Все семь асыков! Конь стал тулпаром. Пробел — взлететь', winTouch: 'Все семь асыков! Конь стал тулпаром. Коснитесь вторым пальцем, чтобы взлететь', near: 'Открыть',
-    shot: 'Главный экран', nameBtn: 'Вписать имя', nameOther: 'Другое имя', nameTitle: 'Чья это планета?', nameText: 'Напишите имя, и на холме вырастут войлочные буквы. Имя остаётся в вашем браузере.', nameLabel: 'Имя, до 18 букв', planet: 'Планета', next: 'Дальше:', nameGo: 'Свалять буквы', nameBad: 'Нужна хотя бы одна буква или цифра', card: 'Скачать открытку', share: 'Поделиться', copied: 'Скопировано', bar: 'Ссылка в адресной строке', close: 'Закрыть',
+    shot: 'Главный экран', nameBtn: 'Вписать имя', nameOther: 'Другое имя', nameTitle: 'Чья это планета?', nameText: 'Напишите имя, и на холме вырастут войлочные буквы. Имя остаётся в вашем браузере.', nameLabel: 'Имя, до 18 букв', next: 'Дальше:', nameGo: 'Свалять буквы', nameBad: 'Нужна хотя бы одна буква или цифра', card: 'Скачать открытку', share: 'Поделиться', copied: 'Скопировано', bar: 'Ссылка в адресной строке', close: 'Закрыть',
     stops: [
       { name: 'Начало', h: 'Планета Илима', p: 'Я Илим Алишеров, разработчик из Бишкека. Мои проекты стоят вдоль этой дороги. Моё имя по-кыргызски значит «знание».', a: [] },
       { name: 'JawView', h: 'JawView', p: 'Открывает 3D-снимок зубов с диска клиники прямо в браузере и объясняет его простыми словами. Снимок не покидает ваше устройство. Первое место на конкурсе «Стартап за партой».', a: [['Открыть демо', 'https://jawview-delta.vercel.app'], ['Код', 'https://github.com/adawo-kai/jawview']] },
@@ -16,11 +24,27 @@ export const T = {
       { name: 'Письмо', h: 'Напишите мне', p: 'Нужен сайт, 3D или система для бизнеса? Расскажите, что хотите сделать.', a: [['Написать в Telegram', 'https://t.me/adawokai'], ['GitHub', 'https://github.com/adawo-kai'], ['Портфолио', 'https://ilim-alisherov.vercel.app/ru']] },
     ],
   },
+  ky: {
+    title: 'Илимдин планетасы — кийизден жасалган 3D-портфолио', desc: 'Ат чапкан кичинекей кийиз планета. Илим Алишеровдун долбоорлору шырдак жолдун боюнда турат.',
+    skip: 'Долбоорлорго өтүү', ride: 'Өзүм чабам', back: 'Баянга кайтуу', soundOn: 'Үндү күйгүзүү', soundOff: 'Үндү өчүрүү', load: 'Планета кийизден жасалууда', scroll: 'Ылдый жылдырсаңыз, ат чабат', map: 'Аялдамалар',
+    hint: 'Жебелер же WASD, Shift — тезирээк. Жети алтын чүкөнү табыңыз. Өйдөдөгү жебе эң жакынын көрсөтөт', hintTouch: 'Экранда манжаңызды жылдырыңыз. Жети алтын чүкөнү табыңыз. Өйдөдөгү жебе эң жакынын көрсөтөт', found: 'Чүкөлөр', win: 'Жети чүкө тең табылды! Атыңыз тулпарга айланды. Учуу үчүн боштук баскычын басыңыз', winTouch: 'Жети чүкө тең табылды! Атыңыз тулпарга айланды. Учуу үчүн экинчи манжаңызды тийгизиңиз', near: 'Ачуу:',
+    shot: 'Башкы экран:', nameBtn: 'Ысым жазуу', nameOther: 'Башка ысым', nameTitle: 'Бул кимдин планетасы?', nameText: 'Ысымды жазыңыз, дөбөнүн үстүндө кийиз тамгалар пайда болот. Ысым браузериңизде гана калат.', nameLabel: 'Ысым, 18 тамгага чейин', next: 'Кийинкиси:', nameGo: 'Тамгаларды жасоо', nameBad: 'Жок дегенде бир тамга же сан керек', card: 'Открытканы жүктөө', share: 'Бөлүшүү', copied: 'Көчүрүлдү', bar: 'Шилтеме дарек сабында', close: 'Жабуу',
+    stops: [
+      { name: 'Башы', h: 'Илимдин планетасы', p: 'Мен Илим Алишеров, бишкектик программистмин. Долбоорлорум ушул жолдун боюнда турат. Ысымымдын мааниси — билим.', a: [] },
+      { name: 'JawView', h: 'JawView', p: 'Клиниканын дискиндеги тиштин 3D-сүрөтүн браузерде ачып, жөнөкөй сөз менен түшүндүрөт. Сүрөт түзмөгүңүздөн чыкпайт. «Стартап за партой» сынагында биринчи орун.', a: [['Демону ачуу', 'https://jawview-delta.vercel.app'], ['Код', 'https://github.com/adawo-kai/jawview']] },
+      { name: 'Мугалим', h: 'Мугалим', p: 'Мугалимдин жумушчу кабинети: жасалма интеллект жылдык пландын, сабактын жана тесттин каралама нускасын даярдайт, чечимди болсо ар дайым мугалим кабыл алат. Пилот Кант шаарындагы №1 мектеп-гимназияда жүрүп жатат.', a: [['Сайтты ачуу', 'https://mugalim.aalam.team']] },
+      { name: 'Meyman', h: 'Meyman', p: 'Кыргызстан боюнча саякаттар жана мейманканалар менен конок үйлөр үчүн система. Аны AALAM командасы жасайт, мен иштеп чыгуучулардын биримин.', a: [['Сайтты ачуу', 'https://meyman.app']] },
+      { name: 'Studio 3D', h: 'Studio 3D', p: 'Конфигуратор: буюмду айландырып, кездемесин жана металлын алмаштырып, анан телефондун камерасы аркылуу бөлмөңүзгө коюп көрөсүз.', a: [['Конфигураторду ачуу', 'https://configurator-blush-rho.vercel.app'], ['Код', 'https://github.com/adawo-kai/studio3d-configurator']] },
+      { name: 'Тирүү Аалам', h: 'Тирүү Аалам', p: 'Сиз бир сап жазасыз, ошондо күн, тоолор, шаар жана галактика пайда болот. Аягында жылдыздар сиздин ысымыңызды түзөт.', a: [['Өз дүйнөңүздү жаратуу', 'https://aalam-mir.vercel.app'], ['Код', 'https://github.com/adawo-kai/aalam-mir']] },
+      { name: 'Роликтер', h: 'Коддон жаралган роликтер', p: 'Видеолорумду монтаж программасында жасабайм. Ар бир кадрды код тартат: камераны, жарыкты, кыймылды жана үндү.', a: [['Instagramдан көрүү', 'https://www.instagram.com/adawo.kai/']] },
+      { name: 'Кат', h: 'Мага жазыңыз', p: 'Сайт, 3D же бизнес үчүн система керекпи? Эмне жасагыңыз келгенин айтып бериңиз.', a: [['Telegramга жазуу', 'https://t.me/adawokai'], ['GitHub', 'https://github.com/adawo-kai'], ['Портфолио', 'https://ilim-alisherov.vercel.app/ru']] },
+    ],
+  },
   en: {
     title: 'Planet Ilim — a 3D portfolio made of felt', desc: 'A tiny felt planet with a horse galloping around it. Projects by Ilim Alisherov stand along a shyrdak road.',
-    skip: 'Skip to projects', ride: 'Ride it yourself', back: 'Back to the story', soundOn: 'Turn sound on', soundOff: 'Turn sound off', lang: 'RU', langHref: '../', load: 'Felting the planet', scroll: 'Scroll and the horse gallops', map: 'Stops',
+    skip: 'Skip to projects', ride: 'Ride it yourself', back: 'Back to the story', soundOn: 'Turn sound on', soundOff: 'Turn sound off', load: 'Felting the planet', scroll: 'Scroll and the horse gallops', map: 'Stops',
     hint: 'Arrows or WASD, Shift to go faster. Find seven golden knucklebones. The arrow at the top points to the nearest one', hintTouch: 'Drag anywhere to ride. Find seven golden knucklebones. The arrow at the top points to the nearest one', found: 'Knucklebones', win: 'All seven found! Your horse is now a Tulpar. Press Space to fly', winTouch: 'All seven found! Your horse is now a Tulpar. Tap with a second finger to fly', near: 'Open',
-    shot: 'Home screen of', nameBtn: 'Add your name', nameOther: 'Another name', nameTitle: 'Whose planet is this?', nameText: 'Type a name and felt letters will grow on the hill. The name stays in your browser.', nameLabel: 'Name, up to 18 letters', planet: 'Planet', next: 'Next:', nameGo: 'Felt the letters', nameBad: 'Type at least one letter or digit', card: 'Save a postcard', share: 'Share', copied: 'Copied', bar: 'Link is in the address bar', close: 'Close',
+    shot: 'Home screen of', nameBtn: 'Add your name', nameOther: 'Another name', nameTitle: 'Whose planet is this?', nameText: 'Type a name and felt letters will grow on the hill. The name stays in your browser.', nameLabel: 'Name, up to 18 letters', next: 'Next:', nameGo: 'Felt the letters', nameBad: 'Type at least one letter or digit', card: 'Save a postcard', share: 'Share', copied: 'Copied', bar: 'Link is in the address bar', close: 'Close',
     stops: [
       { name: 'Start', h: 'Planet Ilim', p: 'I am Ilim Alisherov, a developer from Bishkek. My projects stand along this road. My name means “knowledge” in Kyrgyz.', a: [] },
       { name: 'JawView', h: 'JawView', p: 'Opens a 3D dental scan from the clinic’s disc right in the browser and explains it in plain words. The scan never leaves your device. First place in a school startup competition.', a: [['Open the demo', 'https://jawview-delta.vercel.app'], ['Code', 'https://github.com/adawo-kai/jawview']] },

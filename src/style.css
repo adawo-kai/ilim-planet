@@ -1,6 +1,8 @@
 @import '@fontsource/dela-gothic-one/cyrillic-400.css';
 @import '@fontsource/dela-gothic-one/latin-400.css';
 @import '@fontsource-variable/onest/index.css';
+/* Ө Ү Ң для заголовков: tools/kyrgyz-font.py */
+@font-face { font-family: 'Dela Gothic One'; src: url('./fonts/kiyiz-kg.woff2') format('woff2'); font-display: swap; unicode-range: U+04A2-04A3, U+04AE-04AF, U+04E8-04E9; }
 :root { --ink: #1a1620; --milk: #fff6e4; --red: #c21f2c; --sun: #ffc53d; --pad: clamp(18px, 4.5vw, 72px); }
 * { box-sizing: border-box; margin: 0; }
 html { background: #2fa7c4; scrollbar-width: thin; }
