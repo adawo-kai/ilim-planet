@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { T, LANGS, ASYKS, planetOf } from './content.js';
-import { R, N, pathFrame, frame, offset, height, pathDist, lakeDist, noise } from './world.js';
+import { R, N, pathFrame, frame, offset, height, pathDist, pathNear, lakeDist, noise } from './world.js';
 import { U, makeWool, loadModels, felt, feltMesh, cullScatter, mulberry } from './felt.js';
 import { buildPlanet, buildRoad } from './planet.js';
 import { buildHorse } from './horse.js';
@@ -70,11 +70,13 @@ async function start() {
   }
   const green = felt({ key: 'tree', len: 0.12, dens: 5, fcolor: 'float nd=length(vViewPosition)*1.0; if (nd<uNear && fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>smoothstep(uNear*.55,uNear,nd)) discard;', fglow: 'glow=0.0;' });
   scatter('spruce', 460, green, (d, p, h, l) => p > 2.4 && l > 1.2 && h < 1.5 && noise(d.x * 5, d.y * 5 + 3, d.z * 5) > (p < 4 ? 0.62 : 0.42) && free(d, 0.7), [0.65, 1.35], 5);
+  const trees = scat.at(-1).userData.places.map((m) => ({ d: V3().setFromMatrixPosition(m).normalize(), r: 0.22 * m.getMaxScaleOnAxis() }));
   scatter('stone', 120, mat, (d, p, h, l) => p > 1.4 && l > 0.3 && free(d, 0.4), [0.4, 1.1], 3);
   scatter('tulip', 420, felt({ key: 'tulip', len: 0.02, dens: 16, fglow: 'glow=0.0;' }), (d, p, h, l) => p > 1.15 && p < 5 && l > 0.9 && noise(d.x * 9, d.y * 9, d.z * 9) > 0.5 && free(d, 0.0), [0.75, 1.25], 2, 0.6);
   scatter('sheep', 46, felt({ key: 'sheep', len: 0.07, dens: 10, fglow: 'glow=0.0;', vbody: 'transformed.y += pow(abs(sin(uTime*2.6 + dot(instanceMatrix[3].xyz, vec3(3.1,1.7,2.3)))), 3.0)*0.13*step(0.0, sin(uTime*0.37 + dot(instanceMatrix[3].xyz, vec3(1.3,2.9,0.7))));' }), (d, p, h, l) => p > 1.7 && p < 6 && l > 1 && noise(d.x * 3 + 5, d.y * 3, d.z * 3) > 0.52 && free(d, 0.5), [0.8, 1.15], 6);
   const yim = feltMesh(M.yurt, mat, yurts.map((y) => y.m)); yim.userData.shells = 4; yim.userData.minDot = 0.3; scene.add(yim); scat.push(yim);
 
+  solid.push(...trees); // сквозь ёлки конь не ездит
   // облака на нитках
   const clouds = [], cm = felt({ key: 'cloud', len: 0.22, dens: 2.6, fglow: 'glow=0.0;' }), thread = new THREE.MeshBasicMaterial({ color: '#fff3d8' });
   for (let i = 0; i < 13; i++) { const g = new THREE.Group(), c = feltMesh(M.cloud, cm), t = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 40, 4), thread); t.position.y = 20.4; g.add(c, t); const f = pathFrame((i + 0.5) / 13, frame()), d = offset(f, (i % 2 ? 1 : -1) * (4 + rnd() * 5) + (i % 3 === 0 ? 2 : 0), 0), s = 0.75 + rnd() * 0.7; if (d.angleTo(SITE[0].dir) * R < 9) continue; c.castShadow = false; clouds.push({ g, d, s, h: 5.4 + rnd() * 1.8, ph: rnd() * 6 }); scene.add(g); statics.push(c); }
@@ -117,7 +119,7 @@ async function start() {
   addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
 
   // ---------- состояние ----------
-  const S = { t: 0, tv: 0, face: 1, ride: false, riseT: 0, pos: V3(), hd: V3(), v: 0, y: 0, vy: 0, intro: calm || Q.has('t') ? 1 : 0, won: false, zoom: 0 };
+  const S = { t: 0, tv: 0, face: 1, ride: false, riseT: 0, pos: V3(), hd: V3(), v: 0, y: 0, vy: 0, intro: calm || Q.has('t') ? 1 : 0, won: false, tt: 0, zoom: 0 };
   const cf = frame(), cp = V3(), cl = V3(), cu = V3(0, 1, 0), wantP = V3(), wantL = V3(), wantU = V3(), hp = V3();
   function storyT() { const f = clamp(scrollY / secH, 0, N - 1), i = Math.floor(f), r = f - i; return i + sst(r, 0.26, 0.94) ; }
   const keys = {}, KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ShiftLeft: 'f', ShiftRight: 'f', Space: 'j' }, joy = { x: 0, y: 0, id: null, ox: 0, oy: 0, up: false };
@@ -128,6 +130,21 @@ async function start() {
   cv.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) { joy.x = clamp((e.clientX - joy.ox) / 70, -1, 1); joy.y = clamp((joy.oy - e.clientY) / 70, -1, 1); $('#joy').firstElementChild.style.translate = `${joy.x * 38}px ${-joy.y * 38}px`; } });
   const drop = (e) => { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; $('#joy').hidden = true; } joy.up = false; }; cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
   let backY = 0, focusTo = null, moved = 0;
+  // ---------- игра на время ----------
+  const fill = (s, t) => s.replace('{t}', t.toLocaleString(L === 'en' ? 'en' : 'ru', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '\u00a0' + tx.sec);
+  const dareT = (() => { const v = parseFloat((/[#&]dare=([\d.]+)/.exec(location.hash) || [])[1]); return v >= 5 && v < 1000 ? v : 0; })(); let myT = 0;
+  if (dareT) { $('#dared').textContent = fill(tx.dared, dareT); $('#dared').hidden = false; }
+  function finish() {
+    myT = Math.max(0.1, Math.round(S.tt * 10) / 10); let best = 0; try { best = +localStorage.getItem('asyk') || 0; if (!best || myT < best) localStorage.setItem('asyk', myT); } catch {}
+    $('#endt').textContent = fill(tx.done, myT); $('#endb').textContent = dareT ? (myT < dareT ? tx.beat : fill(tx.lost, dareT)) : best && myT >= best ? fill(tx.best, best) : best ? tx.newbest : ''; $('#end').hidden = false; $('#clock').textContent = '';
+  }
+  function again() {
+    S.won = false; S.tt = 0; S.y = S.vy = S.v = 0; myT = 0; AS.forEach((a) => { a.got = false; a.g.visible = true; }); horse.wings.forEach((w) => (w.visible = false)); $('#score b').textContent = 0; $('#end').hidden = true; $('#clock').textContent = '';
+    pathFrame(0, cf); S.pos.copy(cf.up); S.hd.copy(cf.fwd); $('#hint').textContent = touch ? tx.hintTouch : tx.hint; moved = 0; $('#hint').classList.remove('gone'); $('#exit').focus({ preventScroll: true });
+  }
+  async function share(b, url, text, label) { if (touch && navigator.share) { navigator.share({ title: tx.title, text, url }).catch(() => {}); return; } try { await navigator.clipboard.writeText(text ? text + ' ' + url : url); b.textContent = tx.copied; } catch { b.textContent = tx.bar; } setTimeout(() => (b.textContent = label), 2500); }
+  $('#again').addEventListener('click', again);
+  $('#dare').addEventListener('click', (e) => { const h = '#dare=' + myT; history.replaceState(null, '', h); share(e.currentTarget, location.origin + location.pathname + h, fill(tx.dareText, myT), tx.dare); });
   function ride(on, from) {
     if (on === S.ride) return; S.ride = on; B.classList.toggle('riding', on); $('.ride').hidden = !on;
     if (on) { backY = scrollY; pathFrame(S.t / N, cf); S.pos.copy(cf.up); S.hd.copy(cf.fwd); S.v = 0; S.y = 0; $('#hint').textContent = S.won ? (touch ? tx.winTouch : tx.win) : touch ? tx.hintTouch : tx.hint; moved = 0; $('#hint').classList.remove('gone'); if (from) $('#exit').focus({ preventScroll: true }); }
@@ -144,20 +161,22 @@ async function start() {
   // в свободной езде сутки идут сами: туда и обратно примерно за четыре минуты
   function rideDay(dt) { S.dir ??= 1; S.day = (S.day ?? 0) + dt * 0.055 * S.dir; if (S.day > 6.6) S.dir = -1; if (S.day < 0.4) S.dir = 1; return S.day; }
   // уклон земли вокруг точки: вектор «в гору», длина — подъём на единицу пути
-  const gA = V3(), gB = V3(), gP = V3(), grad = V3();
+  const pf = frame(), gA = V3(), gB = V3(), gP = V3(), grad = V3();
   function slope(d, w, o = grad) { gA.set(0, 1, 0); if (Math.abs(d.y) > 0.9) gA.set(1, 0, 0); gA.addScaledVector(d, -gA.dot(d)).normalize(); gB.crossVectors(d, gA); const H = (v, k) => Math.max(0, height(gP.copy(d).addScaledVector(v, (k * w) / R).normalize())), a = (H(gA, 1) - H(gA, -1)) / (2 * w), b = (H(gB, 1) - H(gB, -1)) / (2 * w); return o.copy(gA).multiplyScalar(a).addScaledVector(gB, b); }
   function moveRide(dt) {
     const turn = (keys.l ? 1 : 0) - (keys.r ? 1 : 0) - joy.x, go = Math.max(-0.35, (keys.u ? 1 : 0) - (keys.d ? 0.35 : 0) + joy.y), top = (keys.f || Math.abs(joy.y) > 0.95 ? 9.5 : 5.6) * (S.y > 0.2 ? 1.25 : 1);
     S.v = damp(S.v, go * top, 2.6, dt); const a = turn * dt * (1.5 + 0.5 * Math.min(1, Math.abs(S.v) / 5)); S.hd.applyAxisAngle(S.pos, a);
+    if (Math.abs(turn) < 0.12 && S.v > 0.5 && S.y < 0.5) { const q = pathNear(S.pos); if (q.dist < 1.7) { pathFrame(q.t, pf); const s = pf.fwd.dot(S.hd) < 0 ? -1 : 1, al = Math.abs(pf.fwd.dot(S.hd)); if (al > 0.6) { gP.copy(pf.fwd).multiplyScalar(s).addScaledVector(gB.copy(pf.up).sub(S.pos), R * 0.45).addScaledVector(S.hd, -1); S.hd.addScaledVector(gP, Math.min(1, dt * 5)).normalize(); } } } // у дороги конь сам держит её изгиб
     const nx = tmp.copy(S.pos).addScaledVector(S.hd, (S.v * dt) / R).normalize(); let ok = true;
     if (S.y < 1.5) { for (const s of solid) { const q = Math.acos(clamp(s.d.dot(nx), -1, 1)) * R; if (q < s.r + 0.45) { const push = tmp2.copy(nx).addScaledVector(s.d, -nx.dot(s.d)).normalize(); nx.copy(s.d).multiplyScalar(Math.cos((s.r + 0.46) / R)).addScaledVector(push, Math.sin((s.r + 0.46) / R)).normalize(); const side = V3().crossVectors(nx, push), sg = side.dot(S.hd) < 0 ? -1 : 1; if (push.dot(S.hd) < -0.2) S.hd.addScaledVector(side, sg * dt * 4 * Math.min(1, Math.abs(S.v))).normalize(); S.v *= 0.985; } } if (lakeDist(nx) < 0.25 && lakeDist(nx) < lakeDist(S.pos)) ok = false; if (height(nx) > 2.6 && height(nx) > height(S.pos)) ok = false;
       const st = slope(nx, 1).length(); if (st > 0.95) { grad.multiplyScalar(1 / st); const m = tmp2.copy(nx).sub(S.pos), up = m.dot(grad); if (up > 0) m.addScaledVector(grad, -up); m.addScaledVector(grad, (-Math.min(3, (st - 0.95) * 4) * dt) / R); nx.copy(S.pos).add(m).normalize(); const f = S.hd.dot(grad) * Math.sign(S.v || 1); if (f > 0.2) S.hd.addScaledVector(grad, -Math.sign(S.v || 1) * f * dt * 3 * Math.min(1, Math.abs(S.v))).normalize(); } }
     if (ok) S.pos.copy(nx); else S.v *= 0.8; S.hd.addScaledVector(S.pos, -S.hd.dot(S.pos)).normalize();
     const up = S.won && (keys.j || joy.up); S.vy = damp(S.vy, up ? 3.4 : -3.2, 3, dt); S.y = clamp(S.y + S.vy * dt, 0, 5.2); if (S.y === 0) S.vy = Math.max(0, S.vy);
+    if (!S.won) { if (S.tt || Math.abs(S.v) > 0.3) { S.tt += dt; const s = Math.floor(S.tt) + (dareT ? ' / ' + Math.floor(dareT) : '') + ' ' + tx.sec; if ($('#clock').textContent !== s) $('#clock').textContent = s; } }
     if (Math.abs(S.v) > 1 && (moved += dt) > 6) $('#hint').classList.add('gone');
     { let m = 9, q = null; for (const s of AS) if (!s.got) { const a = s.d.angleTo(S.pos); if (a < m) { m = a; q = s; } } const ar = $('#arrow'); ar.toggleAttribute('hidden', !q); if (q) { const v = V3().copy(q.d).addScaledVector(S.pos, -q.d.dot(S.pos)); ar.style.rotate = Math.atan2(v.dot(cf.right), v.dot(S.hd)) + 'rad'; } }
     let nb = null; for (let i = 1; i < N; i++) if (SITE[i].dir.angleTo(S.pos) * R < 4.2) nb = i; const el = $('#near'); if (nb !== wasNear) { wasNear = nb; el.hidden = nb === null; if (nb !== null) { const s = tx.stops[nb]; el.href = s.a[0][1]; el.textContent = tx.near + ' ' + s.h; } }
-    AS.forEach((s, i) => { if (!s.got && s.d.angleTo(S.pos) * R < 1.15 && S.y < 1.6) { s.got = true; s.g.visible = false; snd.chime(i); const c = AS.filter((q) => q.got).length; $('#score b').textContent = c; if (c === 7) { S.won = true; horse.wings.forEach((w) => (w.visible = true)); $('#hint').textContent = touch ? tx.winTouch : tx.win; moved = 0; $('#hint').classList.remove('gone'); } } });
+    AS.forEach((s, i) => { if (!s.got && s.d.angleTo(S.pos) * R < 1.15 && S.y < 1.6) { s.got = true; s.g.visible = false; snd.chime(i); const c = AS.filter((q) => q.got).length; $('#score b').textContent = c; if (c === 7) { S.won = true; finish(); horse.wings.forEach((w) => (w.visible = true)); $('#hint').textContent = touch ? tx.winTouch : tx.win; moved = 0; $('#hint').classList.remove('gone'); } } });
   }
   let wasNear = null;
 
@@ -219,7 +238,7 @@ async function start() {
   $$('.namebtn').forEach((b) => b.addEventListener('click', () => { msg.textContent = ''; dlg.showModal(); inp.select(); }));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   $('#nameform').addEventListener('submit', async (e) => { e.preventDefault(); if (!(await setName(inp.value).catch(() => false))) { msg.textContent = tx.nameBad; inp.focus(); return; } dlg.close(); active = -1; focusTo = 0; scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
-  $('#namelink').addEventListener('click', async (e) => { const b = e.currentTarget; if (touch && navigator.share) { navigator.share({ title: tx.title, url: link() }).catch(() => {}); return; } try { await navigator.clipboard.writeText(link()); b.textContent = tx.copied; } catch { b.textContent = tx.bar; } setTimeout(() => (b.textContent = tx.share), 2500); });
+  $('#namelink').addEventListener('click', (e) => share(e.currentTarget, link(), '', tx.share));
   function postcard() { // отдельный кадр 1080×1350 с вышитой рамкой
     const w = 1080, h = 1350, keep = { FT, S: { ...S, pos: S.pos, hd: S.hd }, p: cp.clone(), l: cl.clone(), u: cu.clone(), sx: shift.x, sy: shift.y, pr: renderer.getPixelRatio(), W, H, fit, fov: cam.fov, as: cam.aspect, pop: SITE[0].word.scale.x };
     renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.size(w, h, 4); W = w; H = h; cam.aspect = w / h; fit = 1.28; cam.fov = 46; cam.updateProjectionMatrix(); SITE[0].word.scale.setScalar(1); S.pop = 1; S.card = true; S.t = 0; FT = 0; cullT = 0; hp.set(0, 0, 0);
@@ -234,7 +253,7 @@ async function start() {
   $('#namecard').addEventListener('click', () => postcard().toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'planeta-' + guest.toLowerCase().replace(/ /g, '-') + '.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/jpeg', 0.92));
   { const m = /[#&]name=([^&]+)/.exec(location.hash); if (m) { let v = ''; try { v = decodeURIComponent(m[1]); } catch {} inp.value = v.slice(0, 18); await setName(v).catch(() => {}); S.pop = 1; SITE[0].word.scale.setScalar(1); } }
   function filmSize(w, h) { renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.size(w, h, 4); W = w; H = h; cam.aspect = w / h; fit = 1.75; cam.fov = 46; cam.updateProjectionMatrix(); S.card = true; }
-  window.__p = { filmSize, cull() { cullT = Math.min(cullT, 3); }, warm(t, v) { for (let i = 0; i < 12; i++) horse.update(0.03, v, S.y > 0.15 ? 1 : 0, 1, i * 0.03); cullT = 0; }, F, U, TH: THREE, pathFrame, get word() { return SITE[0].word; }, postcard, setName, step, at(t, v) { FT = t; S.test = v; }, win() { AS.forEach((a) => { a.got = true; a.g.visible = false; }); S.won = true; $('#score b').textContent = 7; $('#hint').textContent = touch ? tx.winTouch : tx.win; horse.wings.forEach((w) => (w.visible = true)); },
+  window.__p = { filmSize, yurts: yim, cull() { cullT = Math.min(cullT, 3); }, warm(t, v) { for (let i = 0; i < 12; i++) horse.update(0.03, v, S.y > 0.15 ? 1 : 0, 1, i * 0.03); cullT = 0; }, F, U, TH: THREE, pathFrame, get word() { return SITE[0].word; }, postcard, setName, step, at(t, v) { FT = t; S.test = v; }, win() { AS.forEach((a) => { a.got = true; a.g.visible = false; }); S.won = true; $('#score b').textContent = 7; $('#hint').textContent = touch ? tx.winTouch : tx.win; horse.wings.forEach((w) => (w.visible = true)); },
     go(t, speed = 0, intro = 1) {
       FT = t; S.test = speed;
       for (let i = 0; i < 40; i++) { S.intro = intro; step(0.03, 20 + i * 0.03); cullT = i > 36 ? 0 : 9; }

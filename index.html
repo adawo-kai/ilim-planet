@@ -25,7 +25,7 @@
 <section class="stop hero" id="s0" data-i="0"><div class="pin"><div class="card" tabindex="-1">
   <h1>Планета Илима</h1>
   <p>Я Илим Алишеров, разработчик из Бишкека. Мои проекты стоят вдоль этой дороги. Моё имя по-кыргызски значит «знание».</p>
-  <div class="acts first"><button class="btn ridebtn" type="button">Поехать самому</button><button class="btn alt namebtn" type="button">Вписать имя</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">Скачать открытку</button><button class="btn alt" id="namelink" type="button">Поделиться</button></span><span class="scrollhint">Листайте, конь поскачет</span></div>
+  <p id="dared" hidden></p><div class="acts first"><button class="btn ridebtn" type="button">Поехать самому</button><button class="btn alt namebtn" type="button">Вписать имя</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">Скачать открытку</button><button class="btn alt" id="namelink" type="button">Поделиться</button></span><span class="scrollhint">Листайте, конь поскачет</span></div>
 </div></div></section>
 <section class="stop" id="s1" data-i="1"><div class="pin"><div class="card" tabindex="-1">
   <img class="shot" src="/thumbs/jaw.webp" width="740" height="416" alt="Главный экран JawView" loading="lazy" decoding="async">
@@ -72,9 +72,9 @@
 <p id="next" aria-hidden="true" hidden></p>
 <div class="ride" hidden>
   <button id="exit" class="btn" type="button">Вернуться к рассказу</button>
-  <p id="score" aria-live="polite"><span>Асыки: <b>0</b>/7</span> <svg id="arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 20 21l-8-4.6L4 21z" fill="#c21f2c"/></svg></p>
+  <p id="score" aria-live="polite"><span>Асыки: <b>0</b>/7</span> <span id="clock" aria-hidden="true"></span> <svg id="arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 20 21l-8-4.6L4 21z" fill="#c21f2c"/></svg></p>
   <div id="joy" hidden><i></i></div>
-  <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><p id="hint"></p></div>
+  <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><div id="end" role="status" hidden><p><strong id="endt"></strong> <span id="endb"></span></p><div class="acts"><button id="dare" class="btn" type="button">Вызвать друга</button><button id="again" class="btn alt" type="button">Ещё раз</button></div></div><p id="hint"></p></div>
 </div>
 <dialog id="namedlg" aria-labelledby="nameh"><form id="nameform" method="dialog">
   <h2 id="nameh">Чья это планета?</h2>

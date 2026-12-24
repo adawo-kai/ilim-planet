@@ -28,6 +28,7 @@ export function noise(x, y, z) {
 }
 const PS = 360, PP = Array.from({ length: PS }, (_, i) => pathDir(i / PS));
 export function pathDist(d) { let m = -1; for (const p of PP) { const q = p.x * d.x + p.y * d.y + p.z * d.z; if (q > m) m = q; } return Math.acos(Math.min(1, m)) * R; }
+export function pathNear(d) { let m = -1, k = 0; for (let i = 0; i < PS; i++) { const p = PP[i], q = p.x * d.x + p.y * d.y + p.z * d.z; if (q > m) { m = q; k = i; } } return { t: k / PS, dist: Math.acos(Math.min(1, m)) * R }; }
 export const LAKES = [
   { c: offset(pathFrame(3 / N, frame()), 9.6, 2.6), r: 4.6 },
   { c: offset(pathFrame(5.55 / N, frame()), -5.6, 0), r: 2.3 },

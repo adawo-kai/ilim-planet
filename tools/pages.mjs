@@ -33,16 +33,16 @@ ${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" dat
   <img class="shot" src="/thumbs/${IMG[i]}.webp" width="740" height="416" alt="${e(t.shot + ' ' + s.h)}" loading="lazy" decoding="async">` : ''}
   <h${i ? 2 : 1}>${e(s.h)}</h${i ? 2 : 1}>
   <p>${e(s.p)}</p>
-  <div class="acts${i ? '' : ' first'}">${s.a.map(([n, h], k) => `<a class="btn${k ? ' alt' : ''}" href="${h}" target="_blank" rel="noopener">${e(n)}</a>`).join('')}${i ? '' : `<button class="btn ridebtn" type="button">${e(t.ride)}</button><button class="btn alt namebtn" type="button">${e(t.nameBtn)}</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">${e(t.card)}</button><button class="btn alt" id="namelink" type="button">${e(t.share)}</button></span><span class="scrollhint">${e(t.scroll)}</span>`}${i === 7 ? `<button class="btn alt ridebtn" type="button">${e(t.ride)}</button>` : ''}</div>
+  ${i ? '' : '<p id="dared" hidden></p>'}<div class="acts${i ? '' : ' first'}">${s.a.map(([n, h], k) => `<a class="btn${k ? ' alt' : ''}" href="${h}" target="_blank" rel="noopener">${e(n)}</a>`).join('')}${i ? '' : `<button class="btn ridebtn" type="button">${e(t.ride)}</button><button class="btn alt namebtn" type="button">${e(t.nameBtn)}</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">${e(t.card)}</button><button class="btn alt" id="namelink" type="button">${e(t.share)}</button></span><span class="scrollhint">${e(t.scroll)}</span>`}${i === 7 ? `<button class="btn alt ridebtn" type="button">${e(t.ride)}</button>` : ''}</div>
 </div></div></section>`).join('\n')}
 </main>
 <nav class="dots" aria-label="${e(t.map)}">${t.stops.map((s, i) => `<a href="#s${i}" data-i="${i}"><span>${e(s.name)}</span></a>`).join('')}</nav>
 <p id="next" aria-hidden="true" hidden></p>
 <div class="ride" hidden>
   <button id="exit" class="btn" type="button">${e(t.back)}</button>
-  <p id="score" aria-live="polite"><span>${e(t.found)}: <b>0</b>/7</span> <svg id="arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 20 21l-8-4.6L4 21z" fill="#c21f2c"/></svg></p>
+  <p id="score" aria-live="polite"><span>${e(t.found)}: <b>0</b>/7</span> <span id="clock" aria-hidden="true"></span> <svg id="arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 20 21l-8-4.6L4 21z" fill="#c21f2c"/></svg></p>
   <div id="joy" hidden><i></i></div>
-  <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><p id="hint"></p></div>
+  <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><div id="end" role="status" hidden><p><strong id="endt"></strong> <span id="endb"></span></p><div class="acts"><button id="dare" class="btn" type="button">${e(t.dare)}</button><button id="again" class="btn alt" type="button">${e(t.again)}</button></div></div><p id="hint"></p></div>
 </div>
 <dialog id="namedlg" aria-labelledby="nameh"><form id="nameform" method="dialog">
   <h2 id="nameh">${e(t.nameTitle)}</h2>

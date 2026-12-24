@@ -25,7 +25,7 @@
 <section class="stop hero" id="s0" data-i="0"><div class="pin"><div class="card" tabindex="-1">
   <h1>Илимдин планетасы</h1>
   <p>Мен Илим Алишеров, бишкектик программистмин. Долбоорлорум ушул жолдун боюнда турат. Ысымымдын мааниси — билим.</p>
-  <div class="acts first"><button class="btn ridebtn" type="button">Өзүм чабам</button><button class="btn alt namebtn" type="button">Ысым жазуу</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">Открытканы жүктөө</button><button class="btn alt" id="namelink" type="button">Бөлүшүү</button></span><span class="scrollhint">Ылдый жылдырсаңыз, ат чабат</span></div>
+  <p id="dared" hidden></p><div class="acts first"><button class="btn ridebtn" type="button">Өзүм чабам</button><button class="btn alt namebtn" type="button">Ысым жазуу</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">Открытканы жүктөө</button><button class="btn alt" id="namelink" type="button">Бөлүшүү</button></span><span class="scrollhint">Ылдый жылдырсаңыз, ат чабат</span></div>
 </div></div></section>
 <section class="stop" id="s1" data-i="1"><div class="pin"><div class="card" tabindex="-1">
   <img class="shot" src="/thumbs/jaw.webp" width="740" height="416" alt="Башкы экран: JawView" loading="lazy" decoding="async">
@@ -72,9 +72,9 @@
 <p id="next" aria-hidden="true" hidden></p>
 <div class="ride" hidden>
   <button id="exit" class="btn" type="button">Баянга кайтуу</button>
-  <p id="score" aria-live="polite"><span>Чүкөлөр: <b>0</b>/7</span> <svg id="arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 20 21l-8-4.6L4 21z" fill="#c21f2c"/></svg></p>
+  <p id="score" aria-live="polite"><span>Чүкөлөр: <b>0</b>/7</span> <span id="clock" aria-hidden="true"></span> <svg id="arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 20 21l-8-4.6L4 21z" fill="#c21f2c"/></svg></p>
   <div id="joy" hidden><i></i></div>
-  <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><p id="hint"></p></div>
+  <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><div id="end" role="status" hidden><p><strong id="endt"></strong> <span id="endb"></span></p><div class="acts"><button id="dare" class="btn" type="button">Досту чакыруу</button><button id="again" class="btn alt" type="button">Дагы бир жолу</button></div></div><p id="hint"></p></div>
 </div>
 <dialog id="namedlg" aria-labelledby="nameh"><form id="nameform" method="dialog">
   <h2 id="nameh">Бул кимдин планетасы?</h2>
