@@ -31,15 +31,14 @@ return `<!doctype html>
 ${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" data-i="${i}"><div class="pin"><div class="card">
   <h${i ? 2 : 1}>${e(s.h)}</h${i ? 2 : 1}>
   <p>${e(s.p)}</p>
-  <div class="acts">${s.a.map(([n, h], k) => `<a class="btn${k ? ' alt' : ''}" href="${h}" target="_blank" rel="noopener">${e(n)}</a>`).join('')}${i ? '' : `<button class="btn ridebtn" type="button">${e(t.ride)}</button><span class="scrollhint">${e(t.scroll)}</span>`}${i === 7 ? `<button class="btn alt ridebtn" type="button">${e(t.ride)}</button>` : ''}</div>
+  <div class="acts${i ? '' : ' first'}">${s.a.map(([n, h], k) => `<a class="btn${k ? ' alt' : ''}" href="${h}" target="_blank" rel="noopener">${e(n)}</a>`).join('')}${i ? '' : `<button class="btn ridebtn" type="button">${e(t.ride)}</button><span class="scrollhint">${e(t.scroll)}</span>`}${i === 7 ? `<button class="btn alt ridebtn" type="button">${e(t.ride)}</button>` : ''}</div>
 </div></div></section>`).join('\n')}
 </main>
 <nav class="dots" aria-label="${e(t.map)}">${t.stops.map((s, i) => `<a href="#s${i}" data-i="${i}"><span>${e(s.name)}</span></a>`).join('')}</nav>
 <div class="ride" hidden>
   <button id="exit" class="btn" type="button">${e(t.back)}</button>
-  <p id="hint"></p>
   <p id="score" aria-live="polite">${e(t.found)}: <b>0</b>/7</p>
-  <a id="near" class="btn" target="_blank" rel="noopener" hidden></a>
+  <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><p id="hint"></p></div>
 </div>
 <script type="module" src="/src/main.js"></script>
 </body>

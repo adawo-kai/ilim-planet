@@ -3,7 +3,7 @@ export const T = {
   ru: {
     title: 'Планета Илима — 3D-портфолио из войлока', desc: 'Маленькая войлочная планета, по которой скачет конь. Проекты Илима Алишерова стоят вдоль дороги-шырдака.',
     skip: 'К проектам', ride: 'Поехать самому', back: 'Вернуться к рассказу', soundOn: 'Включить звук', soundOff: 'Выключить звук', lang: 'EN', langHref: './en/', load: 'Валяем планету', scroll: 'Листайте, конь поскачет', map: 'Остановки',
-    hint: 'Стрелки или WASD, Shift быстрее', hintTouch: 'Ведите пальцем по экрану', found: 'Асыки', win: 'Все семь асыков! Конь стал тулпаром. Пробел — взлететь', winTouch: 'Все семь асыков! Конь стал тулпаром. Второй палец — взлететь', near: 'Открыть',
+    hint: 'Стрелки или WASD, Shift быстрее. Соберите семь золотых асыков вдоль дороги', hintTouch: 'Ведите пальцем по экрану и соберите семь золотых асыков вдоль дороги', found: 'Асыки', win: 'Все семь асыков! Конь стал тулпаром. Пробел — взлететь', winTouch: 'Все семь асыков! Конь стал тулпаром. Второй палец — взлететь', near: 'Открыть',
     stops: [
       { name: 'Начало', h: 'Планета Илима', p: 'Я Илим Алишеров, разработчик из Бишкека. Мои проекты стоят вдоль этой дороги. Моё имя по-кыргызски значит «знание».', a: [] },
       { name: 'JawView', h: 'JawView', p: 'Открывает 3D-снимок зубов с диска клиники прямо в браузере и объясняет его простыми словами. Снимок не покидает ваше устройство. Первое место на конкурсе «Стартап за партой».', a: [['Открыть демо', 'https://jawview-delta.vercel.app'], ['Код', 'https://github.com/adawo-kai/jawview']] },
@@ -18,7 +18,7 @@ export const T = {
   en: {
     title: 'Planet Ilim — a 3D portfolio made of felt', desc: 'A tiny felt planet with a horse galloping around it. Projects by Ilim Alisherov stand along a shyrdak road.',
     skip: 'Skip to projects', ride: 'Ride it yourself', back: 'Back to the story', soundOn: 'Turn sound on', soundOff: 'Turn sound off', lang: 'RU', langHref: '../', load: 'Felting the planet', scroll: 'Scroll and the horse gallops', map: 'Stops',
-    hint: 'Arrows or WASD, Shift to go faster', hintTouch: 'Drag anywhere to ride', found: 'Knucklebones', win: 'All seven found! Your horse is now a Tulpar. Press Space to fly', winTouch: 'All seven found! Your horse is now a Tulpar. Second finger to fly', near: 'Open',
+    hint: 'Arrows or WASD, Shift to go faster. Find seven golden knucklebones along the road', hintTouch: 'Drag anywhere to ride and find seven golden knucklebones along the road', found: 'Knucklebones', win: 'All seven found! Your horse is now a Tulpar. Press Space to fly', winTouch: 'All seven found! Your horse is now a Tulpar. Second finger to fly', near: 'Open',
     stops: [
       { name: 'Start', h: 'Planet Ilim', p: 'I am Ilim Alisherov, a developer from Bishkek. My projects stand along this road. My name means “knowledge” in Kyrgyz.', a: [] },
       { name: 'JawView', h: 'JawView', p: 'Opens a 3D dental scan from the clinic’s disc right in the browser and explains it in plain words. The scan never leaves your device. First place at “Startup at the Desk”.', a: [['Open the demo', 'https://jawview-delta.vercel.app'], ['Code', 'https://github.com/adawo-kai/jawview']] },

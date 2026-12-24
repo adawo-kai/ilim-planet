@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { felt, feltMesh } from './felt.js';
 export function buildHorse(M) {
-  const gold = { value: 0 }, mat = felt({ key: 'horse', len: 0.045, dens: 13, uniforms: { uGold: gold }, fhead: 'uniform float uGold;\n', fcolor: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0,.72,.16)*(0.35+dot(diffuseColor.rgb,vec3(.5))), uGold*step(dot(diffuseColor.rgb,vec3(1.)),1.2)*0.92);', fglow: 'glow = 0.0;' });
+  const gold = { value: 0 }, mat = felt({ key: 'horse', len: 0.045, dens: 13, uniforms: { uGold: gold }, fhead: 'uniform float uGold;\n', fcolor: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0,.50,.07)*(0.75+dot(diffuseColor.rgb,vec3(.8))), uGold*step(dot(diffuseColor.rgb,vec3(1.)),1.2)*0.92);', fglow: 'glow = uGold*.1;' });
   const riderMat = felt({ key: 'rider', len: 0.022, dens: 18, fglow: 'glow = 0.0;' }), all = [];
   const part = (g, m = mat) => { const x = feltMesh(M[g], m); all.push(x); return x; }, G = () => new THREE.Group();
   const root = G(), body = G(); root.add(body); body.add(part('horseBody'));

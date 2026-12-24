@@ -2,4 +2,3 @@ node_modules
 dist
 shots
 .vercel
-public/models.bin

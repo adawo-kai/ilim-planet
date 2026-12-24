@@ -1,4 +1,4 @@
-// Собирает все модели в один файл public/models.bin (квантованные вершины).
+// Собирает все модели в один файл public/models.bin.gz (квантованные вершины).
 import { writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { defs } from '../src/models.js';
@@ -16,5 +16,5 @@ for (const [name, f] of Object.entries(defs)) {
 }
 const j = Buffer.from(JSON.stringify(head)), pad = (4 - (j.length % 4)) % 4, h = Buffer.alloc(4); h.writeUInt32LE(j.length + pad);
 const out = Buffer.concat([h, j, Buffer.alloc(pad, 32), ...chunks]);
-writeFileSync('public/models.bin', out);
-console.log('итого', (out.length / 1024).toFixed(0), 'КБ, gzip', (gzipSync(out).length / 1024).toFixed(0), 'КБ');
+const gz = gzipSync(out, { level: 9 }); writeFileSync('public/models.bin.gz', gz);
+console.log('итого', (out.length / 1024).toFixed(0), 'КБ, gzip', (gz.length / 1024).toFixed(0), 'КБ');

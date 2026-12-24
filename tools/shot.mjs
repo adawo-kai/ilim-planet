@@ -28,7 +28,7 @@ try {
     if (q.startsWith('ride')) await p.evaluate((k) => { const P = window.__p; P.ride(true); if (k) P.win(); dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' })); if (k) dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })); for (let i = 0; i < 80; i++) P.step(0.03, 20 + i * 0.03); }, q === 'ridewin');
     else { const [t, v, n] = q.split('@').map(Number); await p.evaluate((a, c, d) => window.__p.go(a, c, d), t, v || 0, n || 1); }
     await wait(650);
-    await p.evaluate(() => window.__p.step(0.001, 21.4));
+    await p.evaluate((n) => window.__p.step(n, 21.4), +(process.env.DT || 0.001));
     await p.screenshot({ path: `shots/${name}_${i++}.jpg`, type: 'jpeg', quality: 88 });
     console.log(q, JSON.stringify(await p.evaluate(() => window.__p.info)));
   }
