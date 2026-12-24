@@ -30,7 +30,7 @@ return `<!doctype html>
 </header>
 <main>
 ${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" data-i="${i}"><div class="pin"><div class="card" tabindex="-1">${IMG[i] ? `
-  <img class="shot" src="/thumbs/${IMG[i]}.webp" width="740" height="416" alt="${e(t.shot + ' ' + s.h)}" loading="lazy" decoding="async">` : ''}
+  <picture><source media="(max-width: 820px), (max-aspect-ratio: 1/1)" srcset="/thumbs/${IMG[i]}-s.webp" width="740" height="246"><img class="shot" src="/thumbs/${IMG[i]}.webp" width="740" height="416" alt="${e(t.shot + ' ' + s.h)}" loading="lazy" decoding="async"></picture>` : ''}
   <h${i ? 2 : 1}>${e(s.h)}</h${i ? 2 : 1}>
   <p>${e(s.p)}</p>
   ${i ? '' : '<p id="dared" hidden></p>'}<div class="acts${i ? '' : ' first'}">${s.a.map(([n, h], k) => `<a class="btn${k ? ' alt' : ''}" href="${h}" target="_blank" rel="noopener">${e(n)}</a>`).join('')}${i ? '' : `<button class="btn ridebtn" type="button">${e(t.ride)}</button><button class="btn alt namebtn" type="button">${e(t.nameBtn)}</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">${e(t.card)}</button><button class="btn alt" id="namelink" type="button">${e(t.share)}</button></span><span class="scrollhint">${e(t.scroll)}</span>`}${i === 7 ? `<button class="btn alt ridebtn" type="button">${e(t.ride)}</button>` : ''}</div>
@@ -42,13 +42,13 @@ ${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" dat
   <button id="exit" class="btn" type="button">${e(t.back)}</button>
   <p id="score" aria-live="polite"><span>${e(t.found)}: <b>0</b>/7</span> <span id="clock" aria-hidden="true"></span> <svg id="arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 20 21l-8-4.6L4 21z" fill="#c21f2c"/></svg></p>
   <div id="joy" hidden><i></i></div>
-  <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><div id="end" role="status" hidden><p><strong id="endt"></strong> <span id="endb"></span></p><div class="acts"><button id="dare" class="btn" type="button">${e(t.dare)}</button><button id="again" class="btn alt" type="button">${e(t.again)}</button></div></div><p id="hint"></p></div>
+  <div class="foot"><a id="near" class="btn" target="_blank" rel="noopener" hidden></a><div id="end" role="status" hidden><button id="endx" type="button" aria-label="${e(t.hide)}">×</button><p><strong id="endt"></strong> <span id="endb"></span></p><p id="endh"></p><div class="acts"><button id="dare" class="btn" type="button">${e(t.dare)}</button><button id="again" class="btn alt" type="button">${e(t.again)}</button></div></div><p id="hint"></p></div>
 </div>
 <dialog id="namedlg" aria-labelledby="nameh"><form id="nameform" method="dialog">
   <h2 id="nameh">${e(t.nameTitle)}</h2>
   <p>${e(t.nameText)}</p>
   <label for="nameinp">${e(t.nameLabel)}</label>
-  <input id="nameinp" name="n" type="text" maxlength="18" autocomplete="given-name" autocapitalize="characters" spellcheck="false" aria-describedby="namemsg" required>
+  <input id="nameinp" name="n" type="text" maxlength="24" autocomplete="given-name" autocapitalize="characters" spellcheck="false" aria-describedby="namemsg" required>
   <p id="namemsg" role="alert"></p>
   <div class="acts"><button class="btn" type="submit">${e(t.nameGo)}</button><button class="btn alt" type="button" onclick="this.closest('dialog').close()">${e(t.close)}</button></div>
 </form></dialog>

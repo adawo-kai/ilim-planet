@@ -106,7 +106,7 @@ async function start() {
   // ---------- размер ----------
   const shift = { x: 0, y: 0 }; let fit = 1;
   // длинное имя гостя не должно вылезать из карточки
-  function fitTitle() { const h = $('#s0 h1'); h.style.fontSize = ''; if (h.scrollWidth > h.clientWidth) h.style.fontSize = Math.max(15, Math.floor(parseFloat(getComputedStyle(h).fontSize) * h.clientWidth / h.scrollWidth * 0.98)) + 'px'; }
+  function fitTitle() { const h = $('#s0 h1'); h.style.fontSize = h.style.overflowWrap = ''; if (h.scrollWidth > h.clientWidth) { h.style.fontSize = Math.max(15, Math.floor(parseFloat(getComputedStyle(h).fontSize) * h.clientWidth / h.scrollWidth * 0.98)) + 'px'; h.style.overflowWrap = 'anywhere'; } }
   addEventListener('resize', fitTitle);
   function resize() {
     W = innerWidth; H = $('#gl').clientHeight || innerHeight; const q = TIERS[tier]; renderer.setPixelRatio(Math.min(devicePixelRatio, q.dpr)); renderer.setSize(W, H, false);
@@ -116,14 +116,15 @@ async function start() {
   }
   let secs = [], secH = 1, cullT = 0;
   function layout() { secs = $$('.stop'); secH = secs[0].offsetHeight; }
-  addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
+  let keepF = null, keepW = innerWidth; // при повороте экрана остаёмся на той же остановке
+  addEventListener('resize', () => { if (innerWidth !== keepW) { keepW = innerWidth; keepF ??= S.lf ?? 0; } clearTimeout(resize.t); resize.t = setTimeout(() => { resize(); if (keepF !== null) { if (!S.ride) scrollTo(0, keepF * secH); else backY = keepF * secH; keepF = null; } }, 120); });
 
   // ---------- состояние ----------
   const S = { t: 0, tv: 0, face: 1, ride: false, riseT: 0, pos: V3(), hd: V3(), v: 0, y: 0, vy: 0, intro: calm || Q.has('t') ? 1 : 0, won: false, tt: 0, zoom: 0 };
   const cf = frame(), cp = V3(), cl = V3(), cu = V3(0, 1, 0), wantP = V3(), wantL = V3(), wantU = V3(), hp = V3();
   function storyT() { const f = clamp(scrollY / secH, 0, N - 1), i = Math.floor(f), r = f - i; return i + sst(r, 0.26, 0.94) ; }
   const keys = {}, KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ShiftLeft: 'f', ShiftRight: 'f', Space: 'j' }, joy = { x: 0, y: 0, id: null, ox: 0, oy: 0, up: false };
-  addEventListener('keydown', (e) => { if (S.ride && KEY[e.code]) { keys[KEY[e.code]] = 1; e.preventDefault(); } if (S.ride && e.code === 'Escape') ride(false); });
+  addEventListener('keydown', (e) => { if (S.ride && KEY[e.code] && !(e.code === 'Space' && e.target.closest?.('#end'))) { keys[KEY[e.code]] = 1; e.preventDefault(); } if (S.ride && e.code === 'Escape') leave(); });
   addEventListener('keyup', (e) => { if (KEY[e.code]) keys[KEY[e.code]] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
   const cv = $('#gl');
   cv.addEventListener('pointerdown', (e) => { if (!S.ride) return; if (joy.id === null) { joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; cv.setPointerCapture(e.pointerId); if (e.pointerType === 'touch') { const j = $('#joy'); j.hidden = false; j.style.translate = `${e.clientX}px ${e.clientY}px`; j.firstElementChild.style.translate = '0 0'; } } else joy.up = true; });
@@ -136,7 +137,7 @@ async function start() {
   if (dareT) { $('#dared').textContent = fill(tx.dared, dareT); $('#dared').hidden = false; }
   function finish() {
     myT = Math.max(0.1, Math.round(S.tt * 10) / 10); let best = 0; try { best = +localStorage.getItem('asyk') || 0; if (!best || myT < best) localStorage.setItem('asyk', myT); } catch {}
-    $('#endt').textContent = fill(tx.done, myT); $('#endb').textContent = dareT ? (myT < dareT ? tx.beat : fill(tx.lost, dareT)) : best && myT >= best ? fill(tx.best, best) : best ? tx.newbest : ''; $('#end').hidden = false; $('#clock').textContent = '';
+    $('#endt').textContent = fill(tx.done, myT); $('#endb').textContent = dareT ? (myT < dareT ? tx.beat : fill(tx.lost, dareT)) : best && myT >= best ? fill(tx.best, best) : best ? tx.newbest : ''; $('#endh').textContent = touch ? tx.winTouch : tx.win; $('#end').hidden = false; $('#clock').textContent = '';
   }
   function again() {
     S.won = false; S.tt = 0; S.y = S.vy = S.v = 0; myT = 0; AS.forEach((a) => { a.got = false; a.g.visible = true; }); horse.wings.forEach((w) => (w.visible = false)); $('#score b').textContent = 0; $('#end').hidden = true; $('#clock').textContent = '';
@@ -144,14 +145,15 @@ async function start() {
   }
   async function share(b, url, text, label) { if (touch && navigator.share) { navigator.share({ title: tx.title, text, url }).catch(() => {}); return; } try { await navigator.clipboard.writeText(text ? text + ' ' + url : url); b.textContent = tx.copied; } catch { b.textContent = tx.bar; } setTimeout(() => (b.textContent = label), 2500); }
   $('#again').addEventListener('click', again);
-  $('#dare').addEventListener('click', (e) => { const h = '#dare=' + myT; history.replaceState(null, '', h); share(e.currentTarget, location.origin + location.pathname + h, fill(tx.dareText, myT), tx.dare); });
+  $('#dare').addEventListener('click', (e) => { const u = location.origin + location.pathname + '#dare=' + myT; e.currentTarget.dataset.url = u; share(e.currentTarget, u, fill(tx.dareText, myT), tx.dare); });
   function ride(on, from) {
     if (on === S.ride) return; S.ride = on; B.classList.toggle('riding', on); $('.ride').hidden = !on;
-    if (on) { backY = scrollY; pathFrame(S.t / N, cf); S.pos.copy(cf.up); S.hd.copy(cf.fwd); S.v = 0; S.y = 0; $('#hint').textContent = S.won ? (touch ? tx.winTouch : tx.win) : touch ? tx.hintTouch : tx.hint; moved = 0; $('#hint').classList.remove('gone'); if (from) $('#exit').focus({ preventScroll: true }); }
-    else { let b = 0, m = -1; for (let i = 0; i <= N - 1; i++) { const q = F[i].up.dot(S.pos); if (q > m) { m = q; b = i; } } layout(); scrollTo(0, Math.min(b * secH, document.documentElement.scrollHeight - innerHeight)); S.t = S.tv = b; focusTo = b; active = -1; }
+    if (on) { backY = scrollY; if (!history.state?.ride) history.pushState({ ride: 1 }, ''); history.scrollRestoration = 'manual'; if (S.tt && !S.won) { cf.up.copy(S.pos); } else { pathFrame(S.t / N, cf); S.pos.copy(cf.up); S.hd.copy(cf.fwd); } S.v = 0; S.y = 0; $('#hint').textContent = S.won ? (touch ? tx.winTouch : tx.win) : touch ? tx.hintTouch : tx.hint; moved = 0; $('#hint').classList.remove('gone'); if (from) $('#exit').focus({ preventScroll: true }); }
+    else { let b = 0, m = -1; for (let i = 0; i <= N - 1; i++) { const q = F[i].up.dot(S.pos); if (q > m) { m = q; b = i; } } layout(); scrollTo(0, Math.min(b * secH, document.documentElement.scrollHeight - innerHeight)); S.t = S.tv = b; focusTo = b; active = -1; setTimeout(() => (history.scrollRestoration = 'auto'), 400); }
     AS.forEach((a) => (a.g.visible = on && !a.got));
   }
-  $$('.ridebtn').forEach((b) => b.addEventListener('click', (e) => ride(true, e.detail === 0))); $('#exit').addEventListener('click', () => ride(false));
+  $$('.ridebtn').forEach((b) => b.addEventListener('click', (e) => ride(true, e.detail === 0))); const leave = () => (history.state?.ride ? history.back() : ride(false)); $('#exit').addEventListener('click', leave); addEventListener('popstate', () => { if (S.ride && !history.state?.ride) ride(false); });
+  $('#endx').addEventListener('click', () => { $('#end').hidden = true; $('#exit').focus({ preventScroll: true }); });
   $('#snd').addEventListener('click', (e) => { const on = snd.toggle(); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.setAttribute('aria-label', on ? tx.soundOff : tx.soundOn); });
   document.addEventListener('visibilitychange', () => snd.quiet(document.hidden));
   $$('a[href^="#s"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (S.ride) ride(false); const i = +a.hash.slice(2); scrollTo({ top: Math.min(i * secH + (i && i < N - 1 ? 4 : 0), document.documentElement.scrollHeight - innerHeight), behavior: calm ? 'auto' : 'smooth' }); focusTo = i; if (active === i) active = -1; }));
@@ -172,16 +174,17 @@ async function start() {
       const st = slope(nx, 1).length(); if (st > 0.95) { grad.multiplyScalar(1 / st); const m = tmp2.copy(nx).sub(S.pos), up = m.dot(grad); if (up > 0) m.addScaledVector(grad, -up); m.addScaledVector(grad, (-Math.min(3, (st - 0.95) * 4) * dt) / R); nx.copy(S.pos).add(m).normalize(); const f = S.hd.dot(grad) * Math.sign(S.v || 1); if (f > 0.2) S.hd.addScaledVector(grad, -Math.sign(S.v || 1) * f * dt * 3 * Math.min(1, Math.abs(S.v))).normalize(); } }
     if (ok) S.pos.copy(nx); else S.v *= 0.8; S.hd.addScaledVector(S.pos, -S.hd.dot(S.pos)).normalize();
     const up = S.won && (keys.j || joy.up); S.vy = damp(S.vy, up ? 3.4 : -3.2, 3, dt); S.y = clamp(S.y + S.vy * dt, 0, 5.2); if (S.y === 0) S.vy = Math.max(0, S.vy);
-    if (!S.won) { if (S.tt || Math.abs(S.v) > 0.3) { S.tt += dt; const s = Math.floor(S.tt) + (dareT ? ' / ' + Math.floor(dareT) : '') + ' ' + tx.sec; if ($('#clock').textContent !== s) $('#clock').textContent = s; } }
+    if (S.won) $('#end').classList.toggle('fly', S.y > 0.6);
+    if (!S.won) { if (S.tt || Math.abs(S.v) > 0.3) { S.tt += S.real ?? dt; const s = Math.floor(S.tt) + (dareT ? ' / ' + Math.floor(dareT) : '') + ' ' + tx.sec; if ($('#clock').textContent !== s) $('#clock').textContent = s; } }
     if (Math.abs(S.v) > 1 && (moved += dt) > 6) $('#hint').classList.add('gone');
     { let m = 9, q = null; for (const s of AS) if (!s.got) { const a = s.d.angleTo(S.pos); if (a < m) { m = a; q = s; } } const ar = $('#arrow'); ar.toggleAttribute('hidden', !q); if (q) { const v = V3().copy(q.d).addScaledVector(S.pos, -q.d.dot(S.pos)); ar.style.rotate = Math.atan2(v.dot(cf.right), v.dot(S.hd)) + 'rad'; } }
-    let nb = null; for (let i = 1; i < N; i++) if (SITE[i].dir.angleTo(S.pos) * R < 4.2) nb = i; const el = $('#near'); if (nb !== wasNear) { wasNear = nb; el.hidden = nb === null; if (nb !== null) { const s = tx.stops[nb]; el.href = s.a[0][1]; el.textContent = tx.near + ' ' + s.h; } }
+    let nb = null; for (let i = 1; i < N; i++) if (SITE[i].dir.angleTo(S.pos) * R < 4.2) nb = i; const el = $('#near'); if (nb !== wasNear) { wasNear = nb; el.hidden = nb === null; if (nb !== null) { const s = tx.stops[nb]; el.href = s.a[0][1]; el.textContent = s.name + ' · ' + s.a[0][0]; } }
     AS.forEach((s, i) => { if (!s.got && s.d.angleTo(S.pos) * R < 1.15 && S.y < 1.6) { s.got = true; s.g.visible = false; snd.chime(i); const c = AS.filter((q) => q.got).length; $('#score b').textContent = c; if (c === 7) { S.won = true; finish(); horse.wings.forEach((w) => (w.visible = true)); $('#hint').textContent = touch ? tx.winTouch : tx.win; moved = 0; $('#hint').classList.remove('gone'); } } });
   }
   let wasNear = null;
 
   function tick(now) {
-    let dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (Q.has('freeze')) dt = 0.016; step(dt, now / 1000);
+    let dt = Math.min(0.05, (now - last) / 1000 || 0.016); S.real = Math.min(1, (now - last) / 1000 || 0.016); last = now; if (Q.has('freeze')) dt = 0.016; step(dt, now / 1000);
   }
   function step(dt, time) {
     U.uTime.value = calm ? 3 : time; if (S.intro < 1) S.intro = Math.min(1, S.intro + dt / 3.4);
@@ -210,7 +213,7 @@ async function start() {
     // предметы
     if (S.pop !== undefined && S.pop < 1) { S.pop = Math.min(1, S.pop + dt / 0.9); const k = S.pop, e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); SITE[0].word.scale.setScalar(Math.max(0.01, calm ? 1 : e)); }
     for (const c of clouds) { const d = tmp.copy(c.d); c.g.position.copy(d).multiplyScalar(R + c.h + Math.sin(U.uTime.value * 0.5 + c.ph) * 0.18); c.g.quaternion.setFromUnitVectors(tmp2.set(0, 1, 0), d); c.g.rotateY(c.ph + Math.sin(U.uTime.value * 0.23 + c.ph) * 0.5); const cd = sst(c.g.position.distanceTo(cam.position), 3, 6); c.g.scale.setScalar(Math.max(0.01, c.s * cd)); c.g.visible = d.dot(cf.up) > 0.45 && cd > 0.02 && !S.film?.clear; }
-    SITE.forEach((s, i) => { s.obj.visible = s.dir.dot(cf.up) > 0.42 || far > 0.05; }); const pod = SITE[4].spin; pod.rotation.y = U.uTime.value * 0.45; { const k = (U.uTime.value * 0.4) % FAB.length, i = Math.floor(k); chair.fab.value.copy(FAB[i]).lerp(FAB[(i + 1) % FAB.length], sst(k - i, 0.75, 1)); }
+    SITE.forEach((s, i) => { s.obj.visible = s.dir.dot(cf.up) > 0.42 || far > 0.05; }); if (!S.film) SITE[0].word.visible = S.ride || S.t < 5.5; const pod = SITE[4].spin; pod.rotation.y = U.uTime.value * 0.45; { const k = (U.uTime.value * 0.4) % FAB.length, i = Math.floor(k); chair.fab.value.copy(FAB[i]).lerp(FAB[(i + 1) % FAB.length], sst(k - i, 0.75, 1)); }
     AS.forEach((a, i) => { if (!a.g.visible) return; a.g.position.copy(a.d).multiplyScalar(R + height(a.d) + 0.95 + Math.sin(U.uTime.value * 2 + i) * 0.12); a.g.quaternion.setFromUnitVectors(tmp2.set(0, 1, 0), a.d); a.g.rotateY(U.uTime.value * 1.4); });
     planet.children.forEach((m) => (m.visible = far > 0.05 || m.userData.c.dot(cf.up) > -0.05));
     const li = S.ride ? 3 : near, ld = SITE[li]; lamp.position.copy(ld.dir).multiplyScalar(R + 1.6).addScaledVector(tmp.copy(cp).sub(ld.dir.clone().multiplyScalar(R)).normalize(), 2.6); lamp.intensity = U.uNight.value * 16;
@@ -221,8 +224,8 @@ async function start() {
     key.shadow.autoUpdate = !TIERS[tier].half; if (TIERS[tier].half) key.shadow.needsUpdate = frames % 2 === 0;
     renderer.info.reset(); Object.assign(info, post.render(scene, cam)); frames++;
     // подписи
-    if (!S.ride) { const f = clamp(scrollY / secH, 0, N - 1), i = Math.round(f), on = S.intro > 0.7 && Math.abs(f - i) < 0.34 ? i : -1; if (on === -1 && S.intro >= 1) { const go = f > S.lf ? Math.ceil(f) : f < S.lf ? Math.floor(f) : S.go ?? i; if (go !== S.go || $('#next').hidden) { S.go = go; $('#next').textContent = tx.next + ' ' + tx.stops[go].name; $('#next').hidden = false; } } else if (!$('#next').hidden) $('#next').hidden = true; S.lf = f;
-      if (on !== active) { active = on; if (on >= 0 && S.intro >= 1) { const h = [on ? 's' + on : '', guest ? 'name=' + encodeURIComponent(guest) : ''].filter(Boolean).join('&'); history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } secs.forEach((s, k) => s.classList.toggle('on', k === on)); if (on >= 0 && focusTo === on) { focusTo = null; secs[on].querySelector('.card').focus({ preventScroll: true }); } $$('.dots a').forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'))); } }
+    if (!S.ride) { const f = clamp(scrollY / secH, 0, N - 1), i = Math.round(f), on = S.intro > 0.7 && Math.abs(f - i) < 0.34 ? i : -1; if (on === -1 && S.intro >= 1) { const go = f > S.lf ? Math.ceil(f) : f < S.lf ? Math.floor(f) : S.go ?? i; if (go !== S.go || $('#next').hidden) { S.go = go; $('#next').textContent = tx.next + ' ' + tx.stops[go].name; $('#next').hidden = false; } } else if (!$('#next').hidden) $('#next').hidden = true; if (keepF === null) S.lf = f;
+      if (on !== active) { active = on; if (on >= 0 && S.intro >= 1) { const h = [on ? 's' + on : '', guest ? 'name=' + encodeURIComponent(guest) : '', dareT ? 'dare=' + dareT : ''].filter(Boolean).join('&'); history.replaceState(history.state, '', h ? '#' + h : location.pathname + location.search); } secs.forEach((s, k) => s.classList.toggle('on', k === on)); if (on >= 0 && focusTo === on) { focusTo = null; secs[on].querySelector('.card').focus({ preventScroll: true }); } $$('.dots a').forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'))); } }
     // подстройка качества
     if (!Q.has('q') && S.intro >= 1 && frames > 30) { fps.push(dt); if (fps.length === 90) { const m = fps.slice().sort((a, b) => a - b)[45]; fps = []; if (m > 0.024 && tier > 0) { tier--; resize(); } } }
   }
@@ -251,7 +254,7 @@ async function start() {
     return c;
   }
   $('#namecard').addEventListener('click', () => postcard().toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'planeta-' + guest.toLowerCase().replace(/ /g, '-') + '.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/jpeg', 0.92));
-  { const m = /[#&]name=([^&]+)/.exec(location.hash); if (m) { let v = ''; try { v = decodeURIComponent(m[1]); } catch {} inp.value = v.slice(0, 18); await setName(v).catch(() => {}); S.pop = 1; SITE[0].word.scale.setScalar(1); } }
+  { const m = /[#&]name=([^&]+)/.exec(location.hash); if (m) { let v = ''; try { v = decodeURIComponent(m[1]); } catch {} inp.value = v.slice(0, 24); await setName(v).catch(() => {}); S.pop = 1; SITE[0].word.scale.setScalar(1); } }
   function filmSize(w, h) { renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.size(w, h, 4); W = w; H = h; cam.aspect = w / h; fit = 1.75; cam.fov = 46; cam.updateProjectionMatrix(); S.card = true; }
   window.__p = { filmSize, yurts: yim, cull() { cullT = Math.min(cullT, 3); }, warm(t, v) { for (let i = 0; i < 12; i++) horse.update(0.03, v, S.y > 0.15 ? 1 : 0, 1, i * 0.03); cullT = 0; }, F, U, TH: THREE, pathFrame, get word() { return SITE[0].word; }, postcard, setName, step, at(t, v) { FT = t; S.test = v; }, win() { AS.forEach((a) => { a.got = true; a.g.visible = false; }); S.won = true; $('#score b').textContent = 7; $('#hint').textContent = touch ? tx.winTouch : tx.win; horse.wings.forEach((w) => (w.visible = true)); },
     go(t, speed = 0, intro = 1) {

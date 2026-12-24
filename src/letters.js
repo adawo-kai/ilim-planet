@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mesh } from './sdf.js';
 const COLORS = ['#c21f2c', '#e8a126', '#138a8c', '#fff9ee'], S = 72, PADPX = 14; // S — высота шрифта в пикселях
-export const MAX = 18;
+export const MAX = 24;
 export const clean = (s) => (s || '').normalize('NFC').replace(/[^\p{L}\p{N} -]/gu, '').replace(/\s+/g, ' ').trim().slice(0, MAX).trim();
 const FONT = `900 ${S}px "Dela Gothic One", "Onest Variable", system-ui, sans-serif`;
 // точное евклидово расстояние (Фельзенсвальб — Хуттенлохер), квадрат

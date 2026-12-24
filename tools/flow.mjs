@@ -1,0 +1,22 @@
+// Сценарии гостя: поворот экрана, «назад» во время езды, прерванный заезд, вызов друга. node tools/flow.mjs
+import puppeteer from 'puppeteer-core';
+const base = process.env.BASE || 'http://localhost:5180/', wait = (ms) => new Promise((r) => setTimeout(r, ms)); let bad = 0; const is = (n, ok, x = '') => { if (!ok) bad++; console.log(ok ? 'да ' : 'НЕТ', n, x); };
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--force_high_performance_gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
+try {
+  const p = await b.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', (e) => is('без ошибок', false, String(e.stack).slice(0, 300))); const phone = (w, h) => p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true }), ready = () => p.waitForFunction(() => document.body.classList.contains('ready')), stop = () => p.evaluate(() => document.querySelector('.stop.on')?.id), ev = (f, ...a) => p.evaluate(f, ...a);
+  await phone(390, 844); await p.goto(base + 'en/'); await p.goto(base + '?q=1#dare=25.8'); await ready(); await wait(4200);
+  const go = async (i) => { await ev((i) => scrollTo(0, i * document.querySelector('.stop').offsetHeight + 4), i); await wait(1500); };
+  await go(4); is('стоим на 4', (await stop()) === 's4', await stop()); is('вызов остался в адресе', (await ev(() => location.hash)).includes('dare=25.8'), await ev(() => location.hash)); await p.screenshot({ path: 'shots/fw_4.jpg', type: 'jpeg' });
+  await phone(844, 390); await wait(1500); is('после поворота всё ещё 4', (await stop()) === 's4', await stop()); await phone(390, 844); await wait(1500); is('и после обратного', (await stop()) === 's4', await stop());
+  await ev(() => document.querySelector('#s4').scrollIntoView()); await go(7); await p.screenshot({ path: 'shots/fw_7.jpg', type: 'jpeg' });
+  await Promise.all([p.waitForNavigation(), p.tap('.lang[lang=ky]')]); await ready(); await wait(4500); is('вызов пережил смену языка', await ev(() => !document.querySelector('#dared').hidden));
+  await p.goto('about:blank'); await p.goto(base + 'en/'); await p.goto(base + '?q=1'); await ready(); await wait(4200); await p.tap('.ridebtn'); await wait(400);
+  const t = await p.touchscreen.touchStart(195, 500); await t.move(195, 430); await wait(3500); await p.screenshot({ path: 'shots/fw_r.jpg', type: 'jpeg' }); is('подпись у постройки', true, await ev(() => document.querySelector('#near').hidden ? '(нет рядом)' : document.querySelector('#near').textContent)); await t.end();
+  const st = () => ev(() => ({ r: window.__p.S.ride, t: +window.__p.S.tt.toFixed(1), p: window.__p.S.pos.toArray().map((v) => +v.toFixed(3)).join(), u: location.pathname }));
+  await wait(1800); const a = await st(); await p.goBack().catch(() => {}); await wait(900); const c = await st(); is('«назад» вышел из езды, а не с сайта', !c.r && c.u === '/', JSON.stringify(c)); await go(5); await ev(() => document.querySelector('.ridebtn').click()); await wait(300); const d = await st(); is('заезд продолжился с того же места', d.r && d.p === c.p && d.t >= a.t, `${a.t} → ${d.t} с`);
+  await p.tap('#exit'); await wait(900); is('кнопка выхода', !(await st()).r, await stop());
+  await ev(() => document.querySelector('.ridebtn').click()); await wait(300); for (let i = 0; i < 7; i++) { await ev((i) => { const P = window.__p; P.S.pos.copy(P.AS[i].d); }, i); await wait(120); } await wait(700); is('финишная панель', await ev(() => !document.querySelector('#end').hidden), await ev(() => document.querySelector('#end').innerText.replace(/\n+/g, ' | '))); await p.screenshot({ path: 'shots/fw_e.jpg', type: 'jpeg' });
+  await phone(844, 390); await wait(900); await p.screenshot({ path: 'shots/fw_el.jpg', type: 'jpeg' }); await phone(1440, 900); await wait(900); await p.screenshot({ path: 'shots/fw_ed.jpg', type: 'jpeg' });
+  is('панель ещё открыта', await ev(() => !document.querySelector('#end').hidden && window.__p.S.won)); await p.focus('#again'); await p.keyboard.press('Space'); await wait(300); is('пробел нажимает «Ещё раз»', await ev(() => document.querySelector('#end').hidden && !window.__p.S.won)); await phone(320, 640); await wait(800); await p.screenshot({ path: 'shots/fw_s.jpg', type: 'jpeg' });
+} catch (e) { is('скрипт дошёл до конца', false, String(e).slice(0, 300)); } finally { await b.close(); }
+console.log(bad ? 'не прошло: ' + bad : 'все сценарии прошли'); process.exit(bad ? 1 : 0);
