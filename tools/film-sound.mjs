@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 const SR = 48000, DUR = 30, N = SR * DUR, L = new Float32Array(N), Rr = new Float32Array(N); let seed = 5; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 const put = (t, buf, g = 1, pan = 0) => { const o = Math.round(t * SR), l = g * Math.cos(((pan + 1) * Math.PI) / 4), r = g * Math.sin(((pan + 1) * Math.PI) / 4); for (let i = 0; i < buf.length; i++) { const j = o + i; if (j >= 0 && j < N) { L[j] += buf[i] * l; Rr[j] += buf[i] * r; } } };
-const pc = {}; function pluck(f, dur = 1.5, bright = 1) { const key = f.toFixed(2) + bright; if (pc[key]) return pc[key]; const P = SR / f, p = Math.floor(P), fr = P - p, n = (SR * dur) | 0, d = new Float32Array(n), r = new Float32Array(p + 1).map(() => rnd() * 2 - 1); for (let k = 0; k < (bright > 1 ? 1 : 2); k++) for (let i = 1; i <= p; i++) r[i] = (r[i] + r[i - 1]) * 0.5; for (let i = 0; i <= p; i++) d[i] = r[i]; for (let i = p + 1; i < n; i++) { const a = d[i - p] * (1 - fr) + d[i - p - 1] * fr, b = i > p + 1 ? d[i - p - 1] * (1 - fr) + (d[i - p - 2] || 0) * fr : a; d[i] = (a * 0.55 + b * 0.45) * 0.9965; } for (let i = 0; i < 90; i++) d[i] *= i / 90; for (let i = 0; i < 2000; i++) d[n - 1 - i] *= i / 2000; return (pc[key] = d); }
+const pc = {}; function pluck(f, dur = 1.5, bright = 1) { const key = f.toFixed(2) + bright; if (pc[key]) return pc[key]; const P = SR / f - 0.45, p = Math.floor(P), fr = P - p, n = (SR * dur) | 0, d = new Float32Array(n), r = new Float32Array(p + 1).map(() => rnd() * 2 - 1); for (let k = 0; k < (bright > 1 ? 1 : 2); k++) for (let i = 1; i <= p; i++) r[i] = (r[i] + r[i - 1]) * 0.5; for (let i = 0; i <= p; i++) d[i] = r[i]; for (let i = p + 1; i < n; i++) { const a = d[i - p] * (1 - fr) + d[i - p - 1] * fr, b = i > p + 1 ? d[i - p - 1] * (1 - fr) + (d[i - p - 2] || 0) * fr : a; d[i] = (a * 0.55 + b * 0.45) * 0.9965; } for (let i = 0; i < 90; i++) d[i] *= i / 90; for (let i = 0; i < 2000; i++) d[n - 1 - i] *= i / 2000; return (pc[key] = d); }
 const make = (dur, f) => { const n = (SR * dur) | 0, d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = f(i / SR, i); return d; };
 const lpNoise = (dur, cut, env) => { let y = 0, z = 0; return make(dur, (t) => { const c = 1 - Math.exp((-2 * Math.PI * cut(t)) / SR); y += c * (rnd() * 2 - 1 - y); z += c * (y - z); return z * env(t); }); };
 // ---- музыка: ре минорная пентатоника, 120 ударов в минуту
@@ -25,7 +25,7 @@ const wind = lpNoise(4.6, (t) => 420 + 260 * Math.sin(t * 2.1), (t) => 1.4 * Mat
 const thump = make(0.2, (t) => Math.sin(2 * Math.PI * (90 * t + 3 * (1 - Math.exp(-t * 40)))) * Math.exp(-t * 20)), pop = make(0.09, (t) => Math.sin(2 * Math.PI * (320 + 900 * t * 6) * t) * Math.exp(-t * 40));
 let h = 0; for (const [n, t, v] of ev) {
   if (n === 'hoof' && t > 2.9 && t < 17) { put(t, hoof[h++ % 3], 0.5, h % 2 ? -0.15 : 0.15); put(t, grass, 0.12); }
-  if (n === 'cut' && t > 0.5) { put(t - 0.25, whoosh, 0.42, v % 2 ? 0.4 : -0.4); put(t + 0.03, pop, 0.22); }
+  if (n === 'cut' && t > 0.5) { put(t - 0.25, whoosh, 0.24, v % 2 ? 0.4 : -0.4); put(t + 0.03, pop, 0.22); }
   if (n === 'asyk') { put(t, bell(SC[v % 9]), 0.24, 0.2); put(t + 0.06, bell(SC[(v + 2) % 9]), 0.14, -0.2); }
   if (n === 'name') { for (let i = 0; i < 6; i++) put(t + 0.1 + i * 0.055, thump, 0.34, -0.5 + i * 0.2); put(t + 0.45, bell(12), 0.12); }
 }

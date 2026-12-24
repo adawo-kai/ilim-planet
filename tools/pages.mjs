@@ -3,6 +3,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { T } from '../src/content.js';
 const e = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const SITE = 'https://planeta-ilima.vercel.app';
+const IMG = [, 'jaw', 'mugalim', 'meyman', 'studio', 'aalam'];
 const page = (l) => { const t = T[l], b = l === 'ru' ? './' : '../';
 return `<!doctype html>
 <html lang="${l}">
@@ -28,7 +29,8 @@ return `<!doctype html>
   <div class="tools"><button id="snd" type="button" aria-pressed="false" aria-label="${e(t.soundOn)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="lang" href="${t.langHref}" hreflang="${l === 'ru' ? 'en' : 'ru'}">${t.lang}</a></div>
 </header>
 <main>
-${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" data-i="${i}"><div class="pin"><div class="card" tabindex="-1">
+${t.stops.map((s, i) => `<section class="stop${i ? '' : ' hero'}" id="s${i}" data-i="${i}"><div class="pin"><div class="card" tabindex="-1">${IMG[i] ? `
+  <img class="shot" src="/thumbs/${IMG[i]}.webp" width="740" height="416" alt="${e(t.shot + ' ' + s.h)}" loading="lazy" decoding="async">` : ''}
   <h${i ? 2 : 1}>${e(s.h)}</h${i ? 2 : 1}>
   <p>${e(s.p)}</p>
   <div class="acts${i ? '' : ' first'}">${s.a.map(([n, h], k) => `<a class="btn${k ? ' alt' : ''}" href="${h}" target="_blank" rel="noopener">${e(n)}</a>`).join('')}${i ? '' : `<button class="btn ridebtn" type="button">${e(t.ride)}</button><button class="btn alt namebtn" type="button">${e(t.nameBtn)}</button><span id="nameact" hidden><button class="btn alt" id="namecard" type="button">${e(t.card)}</button><button class="btn alt" id="namelink" type="button">${e(t.share)}</button></span><span class="scrollhint">${e(t.scroll)}</span>`}${i === 7 ? `<button class="btn alt ridebtn" type="button">${e(t.ride)}</button>` : ''}</div>

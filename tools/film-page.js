@@ -37,9 +37,9 @@ window.film = async (w, h) => {
     const wg = o.wings || 0; horse.wings.forEach((g, j) => { g.visible = wg > 0.01; g.scale.set((j ? -1 : 1) * Math.max(0.01, wg), Math.max(0.01, wg), Math.max(0.01, wg)); }); S.won = (o.gold || 0) > 0.5; horse.gold.value = o.gold || 0;
     AS.forEach((s, j) => { const vis = !!o.asyk && o.t < at[j], near = (at[j] - o.t) * 13.2; s.g.scale.setScalar(1.05 * (1 - ss(near, 2.6, 4.2)) + 0.001); if (s.g.visible && !vis && o.asyk) ev.push(['asyk', time, j]); s.g.visible = vis; });
     if (o.name !== undefined && state !== 'n' + o.name) { state = 'n' + o.name; await P.setName(names[o.name]); P.word.position.y = 0.95; ev.push(['name', time, o.name]); }
-    if (i !== lastShot) { lastShot = i; S.t = o.t - (dt * 0.6) * 0.5; P.warm(o.t, o.cam && o.name === undefined ? 9 : 0); }
+    if (i !== lastShot) { lastShot = i; horse.q = null; AS.forEach((s) => s.g.children.forEach((c) => (c.visible = false))); S.t = o.t - (dt * 0.6) * 0.5; P.warm(o.t, o.cam && o.name === undefined ? 9 : 0); }
     P.step(dt, 20 + time); x.drawImage(gl, 0, 0, w, h);
-    label(text, time - s0, T);
+    label(text, time - s0 + (i ? 0 : 0.28), T + (i ? 0 : 0.28));
     if (o.end !== undefined) { const p = clamp((time - s0 - 0.5) / 0.35, 0, 1); if (p > 0) { x.save(); x.translate(w / 2, h * 0.17); x.scale(back(p), back(p)); x.textAlign = 'center'; x.fillStyle = '#fff6e4'; x.font = `400 ${104 * k}px "Dela Gothic One"`; x.fillText('Планета Илима', 0, 0); x.restore(); label2(clamp((time - s0 - 0.9) / 0.35, 0, 1)); } }
     if (time > 29.4) { x.fillStyle = `rgba(10,12,43,${clamp((time - 29.4) / 0.55, 0, 1)})`; x.fillRect(0, 0, w, h); }
   } };

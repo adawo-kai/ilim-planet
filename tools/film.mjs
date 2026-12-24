@@ -15,7 +15,13 @@ if (mode === 'all') { // все куски по порядку; готовые �
 if (mode === 'join') {
   const n = readdirSync('film/f').length; if (n !== 1800) { console.log('кадров', n, 'из 1800'); process.exit(1); }
   const col = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart'], src = ['-framerate', String(FPS), '-i', 'film/f/%05d.jpg', '-i', 'film/sound.wav'], snd = ['-af', 'loudnorm=I=-14:TP=-1.2:LRA=9', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-shortest'];
-  for (const [out, sc, crf] of [['planeta_1080', 'scale=1080:1920:flags=lanczos', '17'], ['planeta_4k', 'null', '16']]) execFileSync('ffmpeg', ['-v', 'error', '-y', ...src, '-vf', `${sc},scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p`, '-c:v', 'libx264', '-preset', out.endsWith('4k') ? 'veryfast' : 'medium', '-crf', crf, '-threads', '6', '-rc-lookahead', '12', ...snd, ...col, `film/${out}.mp4`], { stdio: 'inherit' });
+  const vf = (sc) => ['-filter_threads', '2', '-vf', `${sc},scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p`, '-c:v', 'libx264'], run = (a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { stdio: 'inherit' });
+  const dur = (f) => { const d = +String(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f])).trim(); console.log(f, d, 'с'); if (!(Math.abs(d - 30) < 0.1)) { console.log('ДЛИНА НЕВЕРНА'); process.exit(1); } };
+  if (from !== '4k') { run([...src, ...vf('scale=1080:1920:flags=lanczos'), '-preset', 'medium', '-crf', '18', '-maxrate', '12M', '-bufsize', '18M', '-threads', '6', ...snd, ...col, 'film/planeta_1080.mp4']); dur('film/planeta_1080.mp4'); }
+  if (from !== '1080') { // 4K кусками по 2,5 с: целиком не помещается в память; звук берётся готовый из 1080
+    const parts = []; for (let s = 0; s < 1800; s += 150) { const o = `film/v_${String(s).padStart(4, '0')}.mp4`; parts.push(o); run(['-threads', '2', '-framerate', String(FPS), '-start_number', String(s), '-i', 'film/f/%05d.jpg', '-frames:v', '150', ...vf('null'), '-preset', 'veryfast', '-crf', '19', '-maxrate', '75M', '-bufsize', '90M', '-threads', '4', '-rc-lookahead', '10', '-bf', '1', ...col.slice(0, 6), o]); }
+    writeFileSync('film/v.txt', parts.map((o) => `file '${o.slice(5)}'`).join('\n')); run(['-f', 'concat', '-i', 'film/v.txt', '-i', 'film/planeta_1080.mp4', '-map', '0:v', '-map', '1:a', '-c', 'copy', '-movflags', '+faststart', 'film/planeta_4k.mp4']); dur('film/planeta_4k.mp4');
+  }
   console.log('собрано'); process.exit(0);
 }
 const frames = test ? (process.env.AT || '0.2,1.5,2.8,3.4,4.6,5.5,6.6,7.3,7.7,8.4,9.4,10.4,11.4,12.3,13.5,14.7,15.3,16,17.2,18.2,19.6,21,22,23.6,25.4,26.4,27.6,29').split(',').map((t) => Math.round(+t * FPS)) : Array.from({ length: +count }, (_, i) => +from + i);
