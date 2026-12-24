@@ -1,5 +1,5 @@
 // node tools/shot.mjs имя ширинаxвысота t1 t2 ...   (t или t@скорость) → shots/имя_N.jpg
-// переменные: Q — качество 0..3, PAGE=en/ — английская версия, BASE — адрес сайта
+// переменные: Q — качество 0..4, PAGE=en/ — английская версия, BASE — адрес сайта
 import puppeteer from 'puppeteer-core';
 const [name, size, ...ts] = process.argv.slice(2);
 const [w, h] = size.split('x').map(Number);
@@ -19,7 +19,7 @@ try {
   p.on('console', (m) => { if (['error', 'warning', 'warn'].includes(m.type())) errs.add(m.text().slice(0, 600)); });
   p.on('pageerror', (e) => errs.add('PAGE ' + String(e.stack).slice(0, 500)));
   const t0 = Date.now();
-  await p.goto(`${base}?hold&t=0&q=${process.env.Q || 2}`, { waitUntil: 'domcontentloaded', timeout: 40000 });
+  await p.goto(`${base}?hold&t=0&q=${process.env.Q || 3}`, { waitUntil: 'domcontentloaded', timeout: 40000 });
   await p.waitForFunction(() => document.body.classList.contains('ready') || document.body.classList.contains('no3d'), { timeout: 40000 });
   console.log('готово за', Date.now() - t0, 'мс');
   await wait(900);

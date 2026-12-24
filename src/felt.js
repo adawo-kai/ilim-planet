@@ -21,7 +21,7 @@ export const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t =
 
 const VHEAD = `attribute float aShell; uniform float uShellMax,uLen,uTime; varying float vSh; varying vec3 vFP; varying vec3 vWN;\n`;
 const VBODY = String.raw`
-  vSh = uShellMax > 0.5 ? aShell / uShellMax : 0.0;
+  vSh = uShellMax > 0.5 ? aShell / uShellMax * (uShellMax < 1.5 ? 0.45 : 1.0) : 0.0;
   vFP = position * uScale;
   float lenK = 1.0;
   __LENK__
@@ -41,8 +41,9 @@ export function felt(o = {}) {
     s.fragmentShader = FHEAD + (o.fhead || '') + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         float fib = strands(vFP*uDens);
+        float aa = 1.0; if (vSh > 0.001) { float th = 0.18 + vSh*0.74; aa = clamp((fib-th)/max(fwidth(fib)*1.4, 0.03) + 0.5, 0.0, 1.0); if (aa < 0.04) discard; } // сначала отсечь пустоту, потом считать цвет
         ${o.fcolor || ''}
-        if (vSh > 0.001) { float th = 0.18 + vSh*0.74, aa = clamp((fib-th)/max(fwidth(fib)*1.4, 0.03) + 0.5, 0.0, 1.0); if (aa < 0.04) discard; diffuseColor.a = aa; }
+        diffuseColor.a = aa;
         float glow = 0.0;
         { vec3 c0 = diffuseColor.rgb; float k = smoothstep(0.35,0.6,c0.r)*smoothstep(0.22,0.4,c0.g)*(1.0-smoothstep(0.03,0.16,c0.b)); glow = k*uNight; }
         ${o.fglow || ''}

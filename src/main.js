@@ -21,8 +21,8 @@ if (renderer) start().catch((e) => { console.error(e); B.classList.remove('loadi
 async function start() {
   // ---------- качество ----------
   const small = Math.min(screen.width, screen.height) < 700;
-  const TIERS = [{ dpr: 1, sh: 2, ms: 0, sm: 512 }, { dpr: 1.35, sh: 4, ms: 2, sm: 1024 }, { dpr: 1.6, sh: 6, ms: 4, sm: 2048 }, { dpr: 2, sh: 9, ms: 4, sm: 2048 }];
-  let tier = Q.has('q') ? +Q.get('q') : small || touch ? 1 : 2, W = 0, H = 0;
+  const TIERS = [{ dpr: 0.75, sh: 1, ms: 0, sm: 512, half: true }, { dpr: 1, sh: 2, ms: 0, sm: 512 }, { dpr: 1.35, sh: 4, ms: 2, sm: 1024 }, { dpr: 1.6, sh: 6, ms: 4, sm: 2048 }, { dpr: 2, sh: 9, ms: 4, sm: 2048 }];
+  let tier = Q.has('q') ? +Q.get('q') : small || touch ? 2 : 3, W = 0, H = 0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
   const post = buildPost(renderer), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 0.3, 160);
   makeWool();
@@ -73,7 +73,7 @@ async function start() {
   scatter('stone', 120, mat, (d, p, h, l) => p > 1.4 && l > 0.3 && free(d, 0.4), [0.4, 1.1], 3);
   scatter('tulip', 420, felt({ key: 'tulip', len: 0.02, dens: 16, fglow: 'glow=0.0;' }), (d, p, h, l) => p > 1.15 && p < 5 && l > 0.9 && noise(d.x * 9, d.y * 9, d.z * 9) > 0.5 && free(d, 0.0), [0.75, 1.25], 2, 0.6);
   scatter('sheep', 46, felt({ key: 'sheep', len: 0.07, dens: 10, fglow: 'glow=0.0;', vbody: 'transformed.y += pow(abs(sin(uTime*2.6 + dot(instanceMatrix[3].xyz, vec3(3.1,1.7,2.3)))), 3.0)*0.13*step(0.0, sin(uTime*0.37 + dot(instanceMatrix[3].xyz, vec3(1.3,2.9,0.7))));' }), (d, p, h, l) => p > 1.7 && p < 6 && l > 1 && noise(d.x * 3 + 5, d.y * 3, d.z * 3) > 0.52 && free(d, 0.5), [0.8, 1.15], 6);
-  const yim = feltMesh(M.yurt, mat, yurts.map((y) => y.m)); yim.userData.shells = 5; yim.userData.minDot = 0.3; scene.add(yim); scat.push(yim);
+  const yim = feltMesh(M.yurt, mat, yurts.map((y) => y.m)); yim.userData.shells = 4; yim.userData.minDot = 0.3; scene.add(yim); scat.push(yim);
 
   // облака на нитках
   const clouds = [], cm = felt({ key: 'cloud', len: 0.22, dens: 2.6, fglow: 'glow=0.0;' }), thread = new THREE.MeshBasicMaterial({ color: '#fff3d8' });
@@ -186,6 +186,7 @@ async function start() {
     const un = S.intro < 1 ? sst(S.intro, 0.12, 0.92) : 1; road.userData.own.uUnroll.value = un; roll.visible = un > 0.002 && un < 0.999; if (roll.visible) { const f = pathFrame(un, frame()); basis.makeBasis(f.right.clone().negate(), f.up, f.fwd); roll.quaternion.setFromRotationMatrix(basis); roll.rotateX(un * 90); roll.position.copy(f.up).multiplyScalar(R + height(f.up) + 0.4 * (1 - un * 0.4)); roll.scale.setScalar(1.25 - un * 0.4); }
     if (--cullT <= 0) { cullT = 14; const sh = U.uShellMax.value; scat.forEach((s) => cullScatter(s, cf.up, far > 0.05 ? -2 : s.userData.minDot, Math.min(sh, far > 0.05 ? 1 : s.userData.shells))); }
     post.fin.uniforms.uT.value = (time * 13) % 97; post.fin.uniforms.uTilt.value = S.ride ? 0.55 : port ? 0.7 : 0.9; post.fin.uniforms.uF.value.set(port ? 0.62 : 0.47, port ? 0.24 : 0.24); post.fin.uniforms.uBloom.value = 0.05 + 0.12 * U.uNight.value;
+    key.shadow.autoUpdate = !TIERS[tier].half; if (TIERS[tier].half) key.shadow.needsUpdate = frames % 2 === 0;
     renderer.info.reset(); Object.assign(info, post.render(scene, cam)); frames++;
     // подписи
     if (!S.ride) { const f = clamp(scrollY / secH, 0, N - 1), i = Math.round(f), on = S.intro > 0.7 && Math.abs(f - i) < 0.34 ? i : -1; if (on !== active) { active = on; secs.forEach((s, k) => s.classList.toggle('on', k === on)); $$('.dots a').forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'))); } }

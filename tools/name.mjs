@@ -6,7 +6,7 @@ const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chro
 try {
   const p = await b.newPage(); p.setDefaultTimeout(20000); await p.setViewport({ width: 1440, height: 900 });
   p.on('pageerror', (e) => errs.add(String(e.stack).slice(0, 400))); p.on('console', (m) => { if (m.type() === 'error') errs.add(m.text().slice(0, 300)); });
-  await p.goto(base + '?q=2'); await p.waitForFunction(() => document.body.classList.contains('ready')); await wait(4600);
+  await p.goto(base + '?q=3'); await p.waitForFunction(() => document.body.classList.contains('ready')); await wait(4600);
   await p.click('.namebtn'); await wait(300); await p.type('#nameinp', '!!'); await p.click('#nameform [type=submit]'); await wait(700);
   console.log('пустое имя:', await p.evaluate(() => [document.querySelector('#namedlg').open, document.querySelector('#namemsg').textContent].join(' ')));
   await p.evaluate(() => (document.querySelector('#nameinp').value = '')); await p.type('#nameinp', 'Айгерим'); await p.screenshot({ path: 'shots/n_dlg.jpg', type: 'jpeg' });
