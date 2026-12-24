@@ -32,7 +32,7 @@ async function start() {
   // ---------- мир ----------
   const planet = buildPlanet(), road = buildRoad(); scene.add(planet, road);
   const statics = [], scat = [], rnd = mulberry(20), F = Array.from({ length: N }, (_, i) => pathFrame(i / N, frame()));
-  const mat = felt({ key: 'obj', len: 0.055, dens: 9 }), matDim = felt({ key: 'objdim', len: 0.055, dens: 9, fglow: 'glow*=.12;' }), matBig = felt({ key: 'obj', len: 0.085, dens: 6.5 });
+  const NF = 'float nd=length(vViewPosition)*1.7; if (nd<uNear && fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>smoothstep(uNear*.55,uNear,nd)) discard;', mat = felt({ key: 'obj', len: 0.055, dens: 9, fcolor: NF }), matDim = felt({ key: 'objdim', len: 0.055, dens: 9, fcolor: NF, fglow: 'glow*=.12;' }), matBig = felt({ key: 'obj', len: 0.085, dens: 6.5 });
   const basis = new THREE.Matrix4(), xA = V3(), tmp = V3(), tmp2 = V3();
   // поставить предмет: направление, куда смотрит (вектор), масштаб
   function place(dir, face, sc = 1, lift = 0, o = new THREE.Matrix4()) {
@@ -68,7 +68,7 @@ async function start() {
     while (pl.length < n && guard++ < n * 60) { d.set(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1); const l = d.length(); if (l > 1 || l < 0.1) continue; d.multiplyScalar(1 / l); if (!ok(d, pathDist(d), height(d), lakeDist(d))) continue; f.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5); pl.push(place(d.clone(), f, size[0] + rnd() * (size[1] - size[0]), -0.04)); }
     const im = feltMesh(M[name], mt, pl); im.userData.shells = shells; im.userData.minDot = minDot; scene.add(im); scat.push(im); return im;
   }
-  const green = felt({ key: 'tree', len: 0.12, dens: 5, fcolor: 'float nd=length(vViewPosition); if (nd<5.2 && fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>smoothstep(2.6,5.2,nd)) discard;', fglow: 'glow=0.0;' });
+  const green = felt({ key: 'tree', len: 0.12, dens: 5, fcolor: 'float nd=length(vViewPosition)*1.0; if (nd<uNear && fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>smoothstep(uNear*.55,uNear,nd)) discard;', fglow: 'glow=0.0;' });
   scatter('spruce', 460, green, (d, p, h, l) => p > 2.4 && l > 1.2 && h < 1.5 && noise(d.x * 5, d.y * 5 + 3, d.z * 5) > (p < 4 ? 0.62 : 0.42) && free(d, 0.7), [0.65, 1.35], 5);
   scatter('stone', 120, mat, (d, p, h, l) => p > 1.4 && l > 0.3 && free(d, 0.4), [0.4, 1.1], 3);
   scatter('tulip', 420, felt({ key: 'tulip', len: 0.02, dens: 16, fglow: 'glow=0.0;' }), (d, p, h, l) => p > 1.15 && p < 5 && l > 0.9 && noise(d.x * 9, d.y * 9, d.z * 9) > 0.5 && free(d, 0.0), [0.75, 1.25], 2, 0.6);
@@ -81,8 +81,10 @@ async function start() {
   // солнце и луна тоже на нитках
   const hang = (n, col, k) => { const g = new THREE.Group(), m = feltMesh(M[n], new Proxy(felt({ key: n, len: 0.1, dens: 4, fglow: `glow=${k.toFixed(2)};` }), {})), t = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 60, 4), thread); t.position.y = 31; m.castShadow = m.receiveShadow = false; g.add(m, t); scene.add(g); statics.push(m); return g; };
   const sunB = hang('sunball', 0, 0.34), moonB = hang('moonball', 0, 0.3);
+  { const w = SITE[0].word; w.position.y = 1.2; for (const px of L === 'ru' ? [-2.12, -0.75, 0.63, 2.13] : [-1.75, -0.8, 0.2, 1.35]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 30, 4), thread); t.position.set(px, 16.6, 0); w.add(t); } }
   // асыки
-  const AS = [[0.055, 2.9], [0.19, -4.6], [0.31, 5.6], [0.44, -3.4], [0.57, 5.4], [0.7, -5.0], [0.94, 4.4]].map(([t, s]) => { const f = pathFrame(t, frame()), g = feltMesh(M.asyk, felt({ key: 'asyk', len: 0.03, dens: 13, fglow: 'glow=0.35;' })), d = offset(f, s, 0); g.visible = false; g.scale.setScalar(1.5); scene.add(g); statics.push(g); return { g, d, got: false }; });
+  const beamG = new THREE.CylinderGeometry(0.1, 0.26, 4.4, 12, 1, true), beamM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float v; void main(){ v=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float v; void main(){ gl_FragColor=vec4(vec3(1.,.68,.16)*pow(1.-v,1.6)*.55,1.); }' });
+  const AS = [[0.055, 2.9], [0.19, -4.6], [0.31, 5.6], [0.44, -3.4], [0.57, 5.4], [0.7, -5.0], [0.94, 4.4]].map(([t, s]) => { const f = pathFrame(t, frame()), g = feltMesh(M.asyk, felt({ key: 'asyk', len: 0.03, dens: 13, fglow: 'glow=0.35;' })), d = offset(f, s, 0); g.visible = false; g.scale.setScalar(1.5); { const r = new THREE.Mesh(beamG, beamM); r.position.y = 1.9; g.add(r); } scene.add(g); statics.push(g); return { g, d, got: false }; });
 
   const horse = buildHorse(M); scene.add(horse.root); horse.onStep = snd.hoof;
   const roll = feltMesh(M.roll, mat); scene.add(roll); statics.push(roll);
@@ -119,20 +121,21 @@ async function start() {
   addEventListener('keydown', (e) => { if (S.ride && KEY[e.code]) { keys[KEY[e.code]] = 1; e.preventDefault(); } if (S.ride && e.code === 'Escape') ride(false); });
   addEventListener('keyup', (e) => { if (KEY[e.code]) keys[KEY[e.code]] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
   const cv = $('#gl');
-  cv.addEventListener('pointerdown', (e) => { if (!S.ride) return; if (joy.id === null) { joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; cv.setPointerCapture(e.pointerId); } else joy.up = true; });
-  cv.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) { joy.x = clamp((e.clientX - joy.ox) / 70, -1, 1); joy.y = clamp((joy.oy - e.clientY) / 70, -1, 1); } });
-  const drop = (e) => { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; } joy.up = false; }; cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
-  let backY = 0;
-  function ride(on) {
+  cv.addEventListener('pointerdown', (e) => { if (!S.ride) return; if (joy.id === null) { joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; cv.setPointerCapture(e.pointerId); if (e.pointerType === 'touch') { const j = $('#joy'); j.hidden = false; j.style.translate = `${e.clientX}px ${e.clientY}px`; j.firstElementChild.style.translate = '0 0'; } } else joy.up = true; });
+  cv.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) { joy.x = clamp((e.clientX - joy.ox) / 70, -1, 1); joy.y = clamp((joy.oy - e.clientY) / 70, -1, 1); $('#joy').firstElementChild.style.translate = `${joy.x * 38}px ${-joy.y * 38}px`; } });
+  const drop = (e) => { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; $('#joy').hidden = true; } joy.up = false; }; cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
+  let backY = 0, focusTo = null, moved = 0;
+  function ride(on, from) {
     if (on === S.ride) return; S.ride = on; B.classList.toggle('riding', on); $('.ride').hidden = !on;
-    if (on) { backY = scrollY; pathFrame(S.t / N, cf); S.pos.copy(cf.up); S.hd.copy(cf.fwd); S.v = 0; S.y = 0; $('#hint').textContent = S.won ? (touch ? tx.winTouch : tx.win) : touch ? tx.hintTouch : tx.hint; $('#exit').focus({ preventScroll: true }); }
-    else { let b = 0, m = -1; for (let i = 0; i <= N - 1; i++) { const q = F[i].up.dot(S.pos); if (q > m) { m = q; b = i; } } layout(); scrollTo(0, Math.min(b * secH, document.documentElement.scrollHeight - innerHeight)); S.t = S.tv = b; }
+    if (on) { backY = scrollY; pathFrame(S.t / N, cf); S.pos.copy(cf.up); S.hd.copy(cf.fwd); S.v = 0; S.y = 0; $('#hint').textContent = S.won ? (touch ? tx.winTouch : tx.win) : touch ? tx.hintTouch : tx.hint; moved = 0; $('#hint').classList.remove('gone'); if (from) $('#exit').focus({ preventScroll: true }); }
+    else { let b = 0, m = -1; for (let i = 0; i <= N - 1; i++) { const q = F[i].up.dot(S.pos); if (q > m) { m = q; b = i; } } layout(); scrollTo(0, Math.min(b * secH, document.documentElement.scrollHeight - innerHeight)); S.t = S.tv = b; focusTo = b; active = -1; }
     AS.forEach((a) => (a.g.visible = on && !a.got));
   }
-  $$('.ridebtn').forEach((b) => b.addEventListener('click', () => ride(true))); $('#exit').addEventListener('click', () => ride(false));
+  $$('.ridebtn').forEach((b) => b.addEventListener('click', (e) => ride(true, e.detail === 0))); $('#exit').addEventListener('click', () => ride(false));
   $('#snd').addEventListener('click', (e) => { const on = snd.toggle(); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.setAttribute('aria-label', on ? tx.soundOff : tx.soundOn); });
   document.addEventListener('visibilitychange', () => snd.quiet(document.hidden));
-  $$('a[href^="#s"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (S.ride) ride(false); const i = +a.hash.slice(2); scrollTo({ top: Math.min(i * secH + (i && i < N - 1 ? 4 : 0), document.documentElement.scrollHeight - innerHeight), behavior: calm ? 'auto' : 'smooth' }); history.replaceState(null, '', a.hash); }));
+  $$('a[href^="#s"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (S.ride) ride(false); const i = +a.hash.slice(2); scrollTo({ top: Math.min(i * secH + (i && i < N - 1 ? 4 : 0), document.documentElement.scrollHeight - innerHeight), behavior: calm ? 'auto' : 'smooth' }); focusTo = i; if (active === i) active = -1; }));
+  $('.lang').addEventListener('click', (e) => { e.currentTarget.href = tx.langHref + location.hash; });
   const FAB = col(['#c21f2c', '#138a8c', '#e8a126', '#2b2f77', '#ef8a8f']); let last = 0, active = -1, fps = [], frames = 0, wasV = 0; const info = { calls: 0, tris: 0 };
 
   // в свободной езде сутки идут сами: туда и обратно примерно за четыре минуты
@@ -141,11 +144,13 @@ async function start() {
     const turn = (keys.l ? 1 : 0) - (keys.r ? 1 : 0) - joy.x, go = Math.max(-0.35, (keys.u ? 1 : 0) - (keys.d ? 0.35 : 0) + joy.y), top = (keys.f || Math.abs(joy.y) > 0.95 ? 9.5 : 5.6) * (S.y > 0.2 ? 1.25 : 1);
     S.v = damp(S.v, go * top, 2.6, dt); const a = turn * dt * (1.5 + 0.5 * Math.min(1, Math.abs(S.v) / 5)); S.hd.applyAxisAngle(S.pos, a);
     const nx = tmp.copy(S.pos).addScaledVector(S.hd, (S.v * dt) / R).normalize(); let ok = true;
-    if (S.y < 1.5) { for (const s of solid) { const q = Math.acos(clamp(s.d.dot(nx), -1, 1)) * R; if (q < s.r + 0.45) { const push = tmp2.copy(nx).addScaledVector(s.d, -nx.dot(s.d)).normalize(); nx.copy(s.d).multiplyScalar(Math.cos((s.r + 0.46) / R)).addScaledVector(push, Math.sin((s.r + 0.46) / R)).normalize(); S.v *= 0.96; } } if (lakeDist(nx) < 0.25 && lakeDist(nx) < lakeDist(S.pos)) ok = false; if (height(nx) > 2.6 && height(nx) > height(S.pos)) ok = false; }
+    if (S.y < 1.5) { for (const s of solid) { const q = Math.acos(clamp(s.d.dot(nx), -1, 1)) * R; if (q < s.r + 0.45) { const push = tmp2.copy(nx).addScaledVector(s.d, -nx.dot(s.d)).normalize(); nx.copy(s.d).multiplyScalar(Math.cos((s.r + 0.46) / R)).addScaledVector(push, Math.sin((s.r + 0.46) / R)).normalize(); const side = V3().crossVectors(nx, push), sg = side.dot(S.hd) < 0 ? -1 : 1; if (push.dot(S.hd) < -0.2) S.hd.addScaledVector(side, sg * dt * 4 * Math.min(1, Math.abs(S.v))).normalize(); S.v *= 0.985; } } if (lakeDist(nx) < 0.25 && lakeDist(nx) < lakeDist(S.pos)) ok = false; if (height(nx) > 2.6 && height(nx) > height(S.pos)) ok = false; }
     if (ok) S.pos.copy(nx); else S.v *= 0.8; S.hd.addScaledVector(S.pos, -S.hd.dot(S.pos)).normalize();
     const up = S.won && (keys.j || joy.up); S.vy = damp(S.vy, up ? 3.4 : -3.2, 3, dt); S.y = clamp(S.y + S.vy * dt, 0, 5.2); if (S.y === 0) S.vy = Math.max(0, S.vy);
+    if (Math.abs(S.v) > 1 && (moved += dt) > 6) $('#hint').classList.add('gone');
+    { let m = 9, q = null; for (const s of AS) if (!s.got) { const a = s.d.angleTo(S.pos); if (a < m) { m = a; q = s; } } const ar = $('#arrow'); ar.toggleAttribute('hidden', !q); if (q) { const v = V3().copy(q.d).addScaledVector(S.pos, -q.d.dot(S.pos)); ar.style.rotate = Math.atan2(v.dot(cf.right), v.dot(S.hd)) + 'rad'; } }
     let nb = null; for (let i = 1; i < N; i++) if (SITE[i].dir.angleTo(S.pos) * R < 4.2) nb = i; const el = $('#near'); if (nb !== wasNear) { wasNear = nb; el.hidden = nb === null; if (nb !== null) { const s = tx.stops[nb]; el.href = s.a[0][1]; el.textContent = tx.near + ' ' + s.h; } }
-    AS.forEach((s, i) => { if (!s.got && s.d.angleTo(S.pos) * R < 1.15 && S.y < 1.6) { s.got = true; s.g.visible = false; snd.chime(i); const c = AS.filter((q) => q.got).length; $('#score b').textContent = c; if (c === 7) { S.won = true; horse.wings.forEach((w) => (w.visible = true)); $('#hint').textContent = touch ? tx.winTouch : tx.win; } } });
+    AS.forEach((s, i) => { if (!s.got && s.d.angleTo(S.pos) * R < 1.15 && S.y < 1.6) { s.got = true; s.g.visible = false; snd.chime(i); const c = AS.filter((q) => q.got).length; $('#score b').textContent = c; if (c === 7) { S.won = true; horse.wings.forEach((w) => (w.visible = true)); $('#hint').textContent = touch ? tx.winTouch : tx.win; moved = 0; $('#hint').classList.remove('gone'); } } });
   }
   let wasNear = null;
 
@@ -168,9 +173,9 @@ async function start() {
     if (far > 0.001) { wantP.lerp(tmp.copy(cf.right).multiplyScalar(-34 * fit).addScaledVector(cf.up, 40 * fit).applyAxisAngle(cf.up, (1 - io) * 1.2), far); wantL.lerp(tmp2.set(0, 0, 0), far); }
     const floor = R + height(tmp.copy(wantP).normalize()) + 0.9; if (wantP.length() < floor) wantP.setLength(floor);
     const kk = S.card || frames < 2 || FT !== null || S.intro < 1 ? 1 : 1 - Math.exp(-dt * (S.ride ? 5 : 6.5)); if (S.intro >= 1 && cp.distanceTo(wantP) > R * 0.9) { cp.copy(wantP); cl.copy(wantL); cu.copy(wantU); } cp.lerp(wantP, kk); { const fl = R + height(tmp.copy(cp).normalize()) + 0.8; if (cp.length() < fl) cp.setLength(fl); } cl.lerp(wantL, kk); cu.lerp(wantU, kk).normalize(); if (S.film?.cam) S.film.cam(cp, cl, cu, hp, cf); cam.position.copy(cp); cam.up.copy(cu); cam.lookAt(cl);
-    const port = cam.aspect < 1, sx = S.card ? 0 : S.ride ? 0 : port ? 0 : W > 820 ? (near === 0 ? 0.13 : 0.12) : 0.14, sy = S.ride || S.card ? 0 : port ? 0.17 : 0; shift.x = damp(shift.x, sx * io, 4, dt); shift.y = damp(shift.y, sy * io, 4, dt); if (frames < 2 || FT !== null || S.card) { shift.x = sx; shift.y = sy; } cam.setViewOffset(W, H, -shift.x * W, shift.y * H, W, H);
+    const port = cam.aspect < 1, sx = S.card ? 0 : S.ride ? 0 : port ? 0 : H < 560 ? 0.21 : W > 820 ? (near === 0 ? 0.13 : 0.12) : 0.14, sy = S.ride || S.card ? 0 : port ? 0.17 : 0; shift.x = damp(shift.x, sx * io, 4, dt); shift.y = damp(shift.y, sy * io, 4, dt); if (frames < 2 || FT !== null || S.card) { shift.x = sx; shift.y = sy; } cam.setViewOffset(W, H, -shift.x * W, shift.y * H, W, H);
     // время суток
-    const td = S.film?.td ?? (S.ride ? rideDay(dt) : (S.day = T0)), sk = sky.material.uniforms; pick(DAY.top, td, sk.a.value); pick(DAY.hor, td, sk.b.value); sk.up.value.copy(cu); sky.position.copy(cam.position); U.uNight.value = pick(DAY.n, td); pick(DAY.sun, td, key.color); key.intensity = pick(DAY.pw, td); hemi.intensity = pick(DAY.amb, td); pick(DAY.sky, td, hemi.color); pick(DAY.gr, td, hemi.groundColor); hemi.position.copy(cf.up); pick(DAY.hor, td, U.uFar.value); U.uFog.value = (port ? 0.2 : 0.42) * (1 - far); U.uRim.value.copy(hemi.color).lerp(key.color, 0.4); U.uRimK.value = 0.62;
+    const td = S.film?.td ?? (S.ride ? rideDay(dt) : (S.day = T0)), sk = sky.material.uniforms; pick(DAY.top, td, sk.a.value); pick(DAY.hor, td, sk.b.value); sk.up.value.copy(cu); sky.position.copy(cam.position); U.uNight.value = pick(DAY.n, td); pick(DAY.sun, td, key.color); key.intensity = pick(DAY.pw, td); hemi.intensity = pick(DAY.amb, td); pick(DAY.sky, td, hemi.color); pick(DAY.gr, td, hemi.groundColor); hemi.position.copy(cf.up); pick(DAY.hor, td, U.uFar.value); U.uNear.value = damp(U.uNear.value, S.ride ? 7.4 : 5.2, 3, dt); U.uFog.value = (port ? 0.2 : 0.42) * (1 - far); U.uRim.value.copy(hemi.color).lerp(key.color, 0.4); U.uRimK.value = 0.62;
     const az = pick(DAY.az, td), el = pick(DAY.el, td); key.target.position.copy(hp); key.target.updateMatrixWorld(); const camR = tmp.crossVectors(tmp2.copy(cl).sub(cp).normalize(), cf.up).normalize(); key.position.copy(hp).addScaledVector(cf.up, 26 * Math.sin(el)).addScaledVector(camR, 26 * Math.cos(el) * Math.sin(az)).addScaledVector(tmp2.crossVectors(cf.up, camR), -26 * Math.cos(el) * Math.cos(az) * 0.5);
     if (far > 0.3) { key.shadow.camera.left = -13; }
     const back = tmp2.copy(cl).sub(cp); back.addScaledVector(cf.up, -back.dot(cf.up)).normalize(); const side = V3().crossVectors(back, cf.up);
@@ -189,21 +194,23 @@ async function start() {
     key.shadow.autoUpdate = !TIERS[tier].half; if (TIERS[tier].half) key.shadow.needsUpdate = frames % 2 === 0;
     renderer.info.reset(); Object.assign(info, post.render(scene, cam)); frames++;
     // подписи
-    if (!S.ride) { const f = clamp(scrollY / secH, 0, N - 1), i = Math.round(f), on = S.intro > 0.7 && Math.abs(f - i) < 0.34 ? i : -1; if (on !== active) { active = on; secs.forEach((s, k) => s.classList.toggle('on', k === on)); $$('.dots a').forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'))); } }
+    if (!S.ride) { const f = clamp(scrollY / secH, 0, N - 1), i = Math.round(f), on = S.intro > 0.7 && Math.abs(f - i) < 0.34 ? i : -1; if (on === -1 && S.intro >= 1) { const go = f > S.lf ? Math.ceil(f) : f < S.lf ? Math.floor(f) : S.go ?? i; if (go !== S.go || $('#next').hidden) { S.go = go; $('#next').textContent = tx.next + ' ' + tx.stops[go].name; $('#next').hidden = false; } } else if (!$('#next').hidden) $('#next').hidden = true; S.lf = f;
+      if (on !== active) { active = on; if (on >= 0 && S.intro >= 1) { const h = [on ? 's' + on : '', guest ? 'name=' + encodeURIComponent(guest) : ''].filter(Boolean).join('&'); history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } secs.forEach((s, k) => s.classList.toggle('on', k === on)); if (on >= 0 && focusTo === on) { focusTo = null; secs[on].querySelector('.card').focus({ preventScroll: true }); } $$('.dots a').forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'))); } }
     // подстройка качества
     if (!Q.has('q') && S.intro >= 1 && frames > 30) { fps.push(dt); if (fps.length === 90) { const m = fps.slice().sort((a, b) => a - b)[45]; fps = []; if (m > 0.024 && tier > 0) { tier--; resize(); } } }
   }
   // ---------- имя гостя на холме и открытка ----------
   const dlg = $('#namedlg'), inp = $('#nameinp'), msg = $('#namemsg'); let guest = '';
+  const nice = () => guest.toLocaleLowerCase('ru').replace(/(^|[ -])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('ru'));
   async function setName(v) {
     const { nameGeometry } = await import('./letters.js'), g = await nameGeometry(v); if (!g) return false;
     const o = SITE[0].word, m = feltMesh(g.geo, o.material); m.setShells(TIERS[tier].sh); SITE[0].obj.remove(o); statics.splice(statics.indexOf(o), 1, m); if (o.userData.guest) o.geometry.dispose();
-    for (const [px, py] of g.pins) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 30, 4), thread); t.position.set(px, py + 15, 0); m.add(t); } m.userData.guest = true; SITE[0].obj.add(m); SITE[0].word = m; S.pop = calm ? 1 : 0; if (!calm) m.scale.setScalar(0.01); guest = g.text; $('#nameact').hidden = false; $$('.namebtn').forEach((b) => (b.textContent = tx.nameOther)); B.classList.add('named'); return true;
+    for (const [px, py] of g.pins) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 30, 4), thread); t.position.set(px, py + 15, 0); m.add(t); } m.userData.guest = true; SITE[0].obj.add(m); SITE[0].word = m; S.pop = calm ? 1 : 0; if (!calm) m.scale.setScalar(0.01); guest = g.text; $('#s0 h1').textContent = tx.planet + ' ' + nice(); $('#nameact').hidden = false; $$('.namebtn').forEach((b) => (b.textContent = tx.nameOther)); B.classList.add('named'); return true;
   }
   const link = () => location.origin + location.pathname + '#name=' + encodeURIComponent(guest);
   $$('.namebtn').forEach((b) => b.addEventListener('click', () => { msg.textContent = ''; dlg.showModal(); inp.select(); }));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  $('#nameform').addEventListener('submit', async (e) => { e.preventDefault(); if (!(await setName(inp.value).catch(() => false))) { msg.textContent = tx.nameBad; inp.focus(); return; } history.replaceState(null, '', '#name=' + encodeURIComponent(guest)); dlg.close(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
+  $('#nameform').addEventListener('submit', async (e) => { e.preventDefault(); if (!(await setName(inp.value).catch(() => false))) { msg.textContent = tx.nameBad; inp.focus(); return; } dlg.close(); active = -1; focusTo = 0; scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
   $('#namelink').addEventListener('click', async (e) => { const b = e.currentTarget; if (touch && navigator.share) { navigator.share({ title: tx.title, url: link() }).catch(() => {}); return; } try { await navigator.clipboard.writeText(link()); b.textContent = tx.copied; } catch { b.textContent = tx.bar; } setTimeout(() => (b.textContent = tx.share), 2500); });
   function postcard() { // отдельный кадр 1080×1350 с вышитой рамкой
     const w = 1080, h = 1350, keep = { FT, S: { ...S, pos: S.pos, hd: S.hd }, p: cp.clone(), l: cl.clone(), u: cu.clone(), sx: shift.x, sy: shift.y, pr: renderer.getPixelRatio(), W, H, fit, fov: cam.fov, as: cam.aspect, pop: SITE[0].word.scale.x };
@@ -211,12 +218,13 @@ async function start() {
     for (let i = 0; i < 3; i++) step(0.05, 20);
     const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(cv, 0, 0, w, h);
     x.strokeStyle = '#fff6e4'; x.lineWidth = 56; x.strokeRect(0, 0, w, h); x.beginPath(); x.roundRect(28, 28, w - 56, h - 56, 34); x.lineWidth = 34; x.stroke(); x.strokeStyle = '#c21f2c'; x.lineWidth = 6; x.setLineDash([26, 16]); x.lineCap = 'round'; x.beginPath(); x.roundRect(22, 22, w - 44, h - 44, 34); x.stroke();
-    x.setLineDash([]); x.font = '400 30px "Dela Gothic One"'; const s = 'planeta-ilima.vercel.app', tw = x.measureText(s).width; x.fillStyle = '#fff6e4'; x.beginPath(); x.roundRect(w / 2 - tw / 2 - 30, h - 122, tw + 60, 66, 20); x.fill(); x.fillStyle = '#1a1620'; x.fillText(s, w / 2 - tw / 2, h - 78);
+    x.setLineDash([]); x.textAlign = 'center'; const s = tx.planet + ' ' + nice(); let fs = 82; do x.font = `400 ${--fs}px "Dela Gothic One", "Onest Variable"`; while (x.measureText(s).width > w - 230); const tw = Math.max(520, x.measureText(s).width);
+    x.fillStyle = '#fff6e4'; x.beginPath(); x.roundRect(w / 2 - tw / 2 - 52, h - 300, tw + 104, 204, 40); x.fill(); x.fillStyle = '#1a1620'; x.fillText(s, w / 2, h - 205 + fs * 0.12); x.fillStyle = '#c21f2c'; x.font = '400 30px "Dela Gothic One"'; x.fillText('planeta-ilima.vercel.app', w / 2, h - 134);
     FT = keep.FT; S.t = keep.S.t; S.tv = keep.S.tv; S.pop = keep.S.pop; S.card = false; cp.copy(keep.p); cl.copy(keep.l); cu.copy(keep.u); shift.x = keep.sx; shift.y = keep.sy; SITE[0].word.scale.setScalar(keep.pop); resize(); step(0.001, performance.now() / 1000);
     return c;
   }
   $('#namecard').addEventListener('click', () => postcard().toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'planeta-' + guest.toLowerCase().replace(/ /g, '-') + '.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/jpeg', 0.92));
-  { const m = /^#name=(.+)/.exec(location.hash); if (m) { let v = ''; try { v = decodeURIComponent(m[1]); } catch {} inp.value = v.slice(0, 12); await setName(v).catch(() => {}); S.pop = 1; SITE[0].word.scale.setScalar(1); } }
+  { const m = /[#&]name=([^&]+)/.exec(location.hash); if (m) { let v = ''; try { v = decodeURIComponent(m[1]); } catch {} inp.value = v.slice(0, 18); await setName(v).catch(() => {}); S.pop = 1; SITE[0].word.scale.setScalar(1); } }
   function filmSize(w, h) { renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.size(w, h, 4); W = w; H = h; cam.aspect = w / h; fit = 1.75; cam.fov = 46; cam.updateProjectionMatrix(); S.card = true; }
   window.__p = { filmSize, cull() { cullT = Math.min(cullT, 3); }, warm(t, v) { for (let i = 0; i < 12; i++) horse.update(0.03, v, S.y > 0.15 ? 1 : 0, 1, i * 0.03); cullT = 0; }, F, U, TH: THREE, pathFrame, get word() { return SITE[0].word; }, postcard, setName, step, at(t, v) { FT = t; S.test = v; }, win() { AS.forEach((a) => { a.got = true; a.g.visible = false; }); S.won = true; $('#score b').textContent = 7; $('#hint').textContent = touch ? tx.winTouch : tx.win; horse.wings.forEach((w) => (w.visible = true)); },
     go(t, speed = 0, intro = 1) {

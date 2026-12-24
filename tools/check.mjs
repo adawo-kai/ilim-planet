@@ -41,13 +41,17 @@ try {
       if (phone) { const t = await p.touchscreen.touchStart(200, 500); await t.move(200, 420); await wait(1500); await t.end(); } else { await p.keyboard.down('ArrowUp'); await wait(1500); await p.keyboard.up('ArrowUp'); }
       const moved = await p.evaluate((q) => window.__p.S.pos.distanceTo({ x: q[0], y: q[1], z: q[2] }) * 16, a); log('проехал:', moved.toFixed(2));
       for (let i = 0; i < 7; i++) { await p.evaluate((k) => window.__p.S.pos.copy(window.__p.AS[k].d), i); await wait(120); }
-      log('асыки:', await p.evaluate(() => document.querySelector('#score').textContent + ' крылья ' + window.__p.S.won + ' | ' + document.querySelector('#hint').textContent));
+      log('асыки:', await p.evaluate(() => document.querySelector('#score').textContent.trim() + ' крылья ' + window.__p.S.won + ' | ' + document.querySelector('#hint').textContent));
       await p.evaluate(() => window.__p.S.pos.copy(window.__p.SITE[2].camDir).lerp(window.__p.SITE[2].dir, 0.7).normalize()); await wait(300);
       log('кнопка у постройки:', await p.evaluate(() => { const n = document.querySelector('#near'); return n.hidden ? 'нет' : n.textContent + ' ' + n.href; }));
       await p.screenshot({ path: `shots/ride_${only}.jpg`, type: 'jpeg', quality: 80 });
+      // упереться в школу: конь должен съехать вдоль стены
+      const slid = await p.evaluate(() => { const P = window.__p, S = P.S, s = P.SITE[2]; S.pos.copy(s.camDir).lerp(s.dir, 0.55).normalize(); S.hd.copy(s.dir).addScaledVector(S.pos, -s.dir.dot(S.pos)).normalize(); S.y = 0; S.v = 5; return S.pos.toArray(); });
+      await p.keyboard.down('ArrowUp'); await wait(2600); await p.keyboard.up('ArrowUp');
+      log('в лоб в школу, сместился на', (await p.evaluate((q) => window.__p.S.pos.distanceTo({ x: q[0], y: q[1], z: q[2] }) * 16, slid)).toFixed(2));
       await p.evaluate(() => document.querySelector('#exit').click()); await wait(1200);
       log('вернулся к', await p.evaluate(() => (document.querySelector('.stop.on')?.id || '-') + ' scrollY ' + Math.round(scrollY)));
-      await p.evaluate(() => document.querySelector('#snd').click()); await wait(700); log('звук:', await p.evaluate(() => document.querySelector('#snd').getAttribute('aria-pressed')));
+      await p.evaluate(() => document.querySelector('#snd').click()); await wait(700); log('фокус:', await p.evaluate(() => document.activeElement.className), '| адрес:', await p.evaluate(() => location.hash)); log('звук:', await p.evaluate(() => document.querySelector('#snd').getAttribute('aria-pressed')));
     }
   }
 } catch (e) { errs.add('СКРИПТ ' + String(e).slice(0, 300)); } finally { await b.close(); }

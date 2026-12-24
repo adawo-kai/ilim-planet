@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 export const U = {
-  uTime: { value: 0 }, uShellMax: { value: 6 }, uNight: { value: 0 }, uRim: { value: new THREE.Color('#ffffff') }, uRimK: { value: 0.5 }, uWool: { value: null }, uFar: { value: new THREE.Color('#8fd0da') }, uFog: { value: 0.0 },
+  uTime: { value: 0 }, uShellMax: { value: 6 }, uNight: { value: 0 }, uRim: { value: new THREE.Color('#ffffff') }, uRimK: { value: 0.5 }, uWool: { value: null }, uFar: { value: new THREE.Color('#8fd0da') }, uFog: { value: 0.0 }, uNear: { value: 5.2 },
 };
 export function makeWool(size = 48) {
   const n = size, a = new Uint8Array(n * n * n * 4), rnd = mulberry(7);
@@ -27,7 +27,7 @@ const VBODY = String.raw`
   __LENK__
   transformed += normalize(objectNormal) * vSh * uLen * lenK;
 `;
-const FHEAD = `precision highp sampler3D; uniform sampler3D uWool; uniform float uShellMax,uLen,uTime,uNight,uDens,uRimK,uFog; uniform vec3 uRim,uFar; varying float vSh; varying vec3 vFP; varying vec3 vWN;
+const FHEAD = `precision highp sampler3D; uniform sampler3D uWool; uniform float uShellMax,uLen,uTime,uNight,uDens,uRimK,uFog,uNear; uniform vec3 uRim,uFar; varying float vSh; varying vec3 vFP; varying vec3 vWN;
 float strands(vec3 p){ vec3 w = texture(uWool, p*0.11).gba - 0.5; vec3 q = p + w*2.6; float a = texture(uWool, q*0.21).r, b = texture(uWool, q.zxy*0.47+0.3).r;
   float r = 1.0-abs(a*2.0-1.0)*1.7, s = 1.0-abs(b*2.0-1.0)*1.9; return clamp(max(r, s*0.92),0.0,1.0); }\n`;
 
